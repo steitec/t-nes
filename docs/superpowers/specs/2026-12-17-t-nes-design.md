@@ -66,6 +66,20 @@ Zelda-Spielstand bleibt erhalten, jederzeit einen Savestate anlegen/laden, zurü
   `/nes/<name>.sav.bak` kopiert (eine Sicherung, ältere `.sav.bak` wird überschrieben; ohne `.sav` keine Sicherung).
   Erst danach wird der Savestate geladen und das SRAM wie gewohnt in die `.sav` geschrieben. Zurückholen geht von
   Hand (Datei umbenennen), nicht über das Menü.
+- **Uhrzeit für Savestates:** Jeder belegte Savestate-Platz zeigt Datum und Uhrzeit („Platz 2 – 17.12. 18:40“), und
+  die Dateien bekommen den richtigen Zeitstempel auf der SD-Karte. Woher die Zeit kommt, in dieser Reihenfolge:
+  1. **Von T-Boot übernommen:** T-Boot stellt die Uhr per NTP (`configTzTime`, Zeitzone `CET-1CEST,M3.5.0,M10.5.0/3`,
+     `~/t-Boot/include/config.h`). Die Systemzeit des ESP32-S3 überlebt den Neustart in den Slot (RTC-Timer,
+     nur nicht Einschalten/Stromverlust). Gilt als gültig, wenn das Jahr ≥ 2026 ist.
+  2. **Selbst per WLAN mit den Zugangsdaten von T-Boot:** Ist die Zeit nicht gültig (z. B. Slot startete per
+     Countdown, bevor T-Boot WLAN hatte), verbindet sich t-NES beim Start im Hintergrund mit dem WLAN aus T-Boots
+     NVS-Namespace `tboot_wifi` (Schlüssel `ssid`, `pass`; wie t-SSH `src/net/Wifi.cpp`), holt die Zeit per NTP
+     (`pool.ntp.org`, gleiche Zeitzone wie T-Boot) und schaltet WLAN danach wieder ganz ab (Treiber deinit, Speicher
+     frei). Höchstens ~10 s, nur solange die Spieleliste offen ist; wird vorher ein Spiel gestartet, wird der
+     Versuch abgebrochen – während der Emulation ist WLAN nie an. T-Boots WLAN-Schalter „WiFi on“ (`tboot`/`wifi`)
+     wird beachtet: aus = kein Versuch.
+  3. **Sonst keine Zeit:** Plätze zeigen nur „belegt“. Ohne T-Boot (eigenständig) gibt es keine WLAN-Daten und
+     keine eigene WLAN-Einstellung.
 - Einstellungen auch außerhalb des Spiels: Die Spieleliste hat einen Eintrag „Einstellungen“ (erreichbar auch ohne
   ROMs auf der Karte) mit Tastenbelegung, Lautstärke und – nur ohne T-Boot – Schlafzeit und Tastaturlicht-Stufe.
 - In-Game-Menü (Spiel pausiert, Ton stumm): Weiter, Savestate speichern, Savestate laden, Lautstärke,
@@ -84,7 +98,8 @@ Zelda-Spielstand bleibt erhalten, jederzeit einen Savestate anlegen/laden, zurü
 
 - Kein Spielen mit dem Trackball.
 - Kein PAL-Timing (nofrendo emuliert NTSC; PAL-ROMs laufen ggf. zu schnell).
-- Keine Skalierung/Streckung des Bildes, kein Touch, kein WLAN/BLE, kein OTA.
+- Keine Skalierung/Streckung des Bildes, kein Touch, kein BLE, kein OTA. WLAN nur kurz beim Start für die
+  Uhrzeit (siehe oben), keine eigene WLAN-Einstellung, keine anderen Netzfunktionen.
 - Keine Pro-Spiel-Belegung (eine Belegung für alle Spiele).
 - Kein ROM-Upload über USB und kein Screenshot-Tool im ersten Schritt (t-64 hat beides; spätere Erweiterung).
 - Kein Eintrag im T-Boot-Katalog im ersten Schritt (eigener Schritt nach dem ersten Release).
@@ -153,13 +168,15 @@ Basis aus, weil DSN derselbe Kern bereits für ESP32-S3/Arduino ist.
 - Standardbelegung WASD / K=B / L=A / Enter=Start / rechte Shift=Select, im Einstellungs-Bildschirm änderbar.
 - Savestates einbauen.
 - Savestate enthält den Batterie-Spielstand; vor dem Laden Sicherung der `.sav` als `.sav.bak`.
+- Uhrzeit über T-Boot nutzen; WLAN-Einstellungen von T-Boot übernehmen.
 - Repos: GitHub `steitec/t-nes` (Stil wie t-64) und NAS `TNES.git`.
 - Weg A.
 
 ## Entscheidungen des Designers (vom Nutzer korrigierbar)
 
 - Spieleordner `/nes/`; `.sav` und `.ss0`–`.ss3` neben der ROM.
-- 4 Savestate-Plätze pro Spiel, keine Vorschaubilder, keine Zeitstempel (das T-Deck hat keine gestellte Uhr).
+- 4 Savestate-Plätze pro Spiel, keine Vorschaubilder.
+- Zeit zuerst von T-Boot übernehmen, sonst kurz WLAN mit T-Boots Zugangsdaten; nie WLAN während der Emulation.
 - Menü im Spiel per Trackball-Klick (kurz, da der Trackball im Spiel sonst nichts tut) oder Alt + Backspace.
 - Bild 1:1 mit schwarzen Rändern.
 - Einstellungs-Eintrag in der Spieleliste; Schlafzeit/Tastaturlicht dort nur ohne T-Boot (unter T-Boot gelten dessen
