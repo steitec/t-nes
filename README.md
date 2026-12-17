@@ -1,27 +1,69 @@
 # t-NES – NES emulator for the LilyGO T-Deck
 
+[![Release](https://img.shields.io/github/v/release/steitec/t-nes?sort=semver)](https://github.com/steitec/t-nes/releases/latest)
 [![License](https://img.shields.io/github/license/steitec/t-nes)](LICENSE)
 [![Hardware](https://img.shields.io/badge/hardware-LilyGO%20T--Deck%20%2F%20Plus-blue)](https://lilygo.cc/products/t-deck)
 [![ESP32-S3](https://img.shields.io/badge/chip-ESP32--S3-orange)](https://www.espressif.com/en/products/socs/esp32-s3)
+[![Wiki](https://img.shields.io/badge/docs-wiki-informational)](https://github.com/steitec/t-nes/wiki)
 
 **t-NES** brings NES games to the **LilyGO T-Deck** and **T-Deck Plus**. It is based on the nofrendo core from
 [Esp32-S3-nes-emulator-by-DSN](https://github.com/derdacavga/Esp32-S3-nes-emulator-by-DSN) (itself derived from
 [espressif/esp32-nesemu](https://github.com/espressif/esp32-nesemu)). The built-in keyboard is the gamepad, games are
-`.nes` files on the SD card, and it runs as a slot of **[T-Boot](https://github.com/steitec/t-boot)** or standalone.
+`.nes` files on the SD card, the sound comes out of the built-in speaker, and it runs as a slot of
+**[T-Boot](https://github.com/steitec/t-boot)**, a launcher for the T-Deck, or standalone.
 
-> **Status:** in design. Nothing to install yet.
+Details: [docs/TDECK.md](docs/TDECK.md) · [Changelog](CHANGELOG.md)
 
-### Planned
+### Quick install with T-Boot
 
-- NES picture 1:1 on the 320×240 display, sound through the built-in speaker
-- Keyboard as gamepad with several keys held at once (needs the
-  [T-Keyboard firmware](https://github.com/steitec/t-keyboard); a notice appears with older keyboard firmware)
-- Default keys: W A S D = D-pad, K = B, L = A, Enter = Start, right Shift = Select; changeable in the settings
-- Battery saves (e.g. Zelda) and 4 save states per game on the SD card
-- Menu: save/load state, volume, key mapping, reset, power off, back to T-Boot
+1. Install T-Boot from the browser: **[T-Boot web flasher](https://steitec.github.io/t-boot/)** (Chrome/Edge, T-Deck over USB).
+2. Download `t-nes-vX.Y.Z-app.bin` from the [latest release](https://github.com/steitec/t-nes/releases/latest),
+   copy it to the SD card and install it in T-Boot (**SD** → file → slot).
+3. Copy your `.nes` games into the folder `/nes/` on the SD card (FAT32), then start t-NES from T-Boot.
+   Without a card reader, games can be copied over USB while t-NES runs (see [docs/TDECK.md](docs/TDECK.md)).
 
-Design: [docs/superpowers/specs/2026-12-17-t-nes-design.md](docs/superpowers/specs/2026-12-17-t-nes-design.md)
+For the keyboard to work as a gamepad, the keyboard controller needs the
+**[T-Keyboard firmware](https://github.com/steitec/t-keyboard)**. With the stock firmware t-NES shows a notice at start.
 
-## License
+### Controls
 
-GPL-3.0, see [LICENSE](LICENSE). The nofrendo core keeps its original license notices.
+| NES        | T-Deck (default)                  |
+|------------|-----------------------------------|
+| D-pad      | W A S D                           |
+| B          | K                                 |
+| A          | L                                 |
+| Start      | Enter                             |
+| Select     | right Shift                       |
+| Menu       | trackball click, or Alt + Backspace |
+
+The keys can be changed in *Einstellungen → Tastenbelegung* or in the game menu. In the menus: trackball or
+W/S + Enter, Backspace = back. The screens are in German.
+
+### What works
+
+- NES picture 1:1 (256×240) in the middle of the 320×240 display, sound through the speaker, volume 0–10
+- Keyboard as gamepad: several keys held at once (T-Keyboard firmware)
+- Game list of `/nes/` on the SD card, with settings (key mapping, volume; standalone also sleep time and keyboard light)
+- Battery saves (e.g. Zelda) as `<game>.sav` next to the game, written a few seconds after the game changes them
+- 4 save states per game with date and time (`<game>.ss0` … `.ss3`). Loading a state first backs up the battery save
+  as `<game>.sav.bak`.
+- The time comes from T-Boot, or briefly over T-Boot's WiFi (NTP) when T-Boot has not set it
+- Game menu: continue, save/load state, volume, key mapping, reset, game list, power off, back to T-Boot
+- Sleep after inactivity (T-Boot's setting under T-Boot), wake with a trackball click
+- Mappers 0–5, 7–11, 15, 16, 18, 19, 24, 32–34, 40–42, 46, 50, 64–66, 70, 73, 75, 78, 79, 85, 87, 93, 94, 99, 160,
+  229, 231 (tested: 1 Zelda, 3 Donkey Kong Classics, 4 Super Mario Bros. 3)
+
+### What does not work (yet)
+
+- The display shows about 30 of the 60 frames per second (game speed and sound are full speed).
+- No PAL timing: every game runs at 60 Hz.
+- Not every game works with nofrendo; some mappers are incomplete.
+- Standalone mode (without T-Boot) is untested on hardware.
+- No ROMs are included. Use your own dumps.
+
+### License and origin
+
+t-NES is GPL-3.0 (see [LICENSE](LICENSE)). The nofrendo core in `lib/nofrendo/` is © Matthew Conte and others,
+LGPL-2.0, with changes by Espressif, DSN and for t-NES (see [licenses/nofrendo.txt](licenses/nofrendo.txt) and
+[lib/nofrendo/PATCHES.md](lib/nofrendo/PATCHES.md)). The 8×8 font is from
+[dhepper/font8x8](https://github.com/dhepper/font8x8) (public domain).
