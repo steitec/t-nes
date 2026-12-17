@@ -20,7 +20,6 @@ void powerOn() {
   }
   pinMode(BACKLIGHT, OUTPUT);
   digitalWrite(BACKLIGHT, LOW);
-  analogSetPinAttenuation(BAT_ADC, ADC_11db);
 }
 
 void backlight(bool on) { digitalWrite(BACKLIGHT, on ? HIGH : LOW); }

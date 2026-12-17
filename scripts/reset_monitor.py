@@ -1,7 +1,8 @@
 # Hard-reset the T-Deck over USB (RTS) and print its serial log: python reset_monitor.py [seconds] [port]
 import sys, time, serial
 secs = float(sys.argv[1]) if len(sys.argv) > 1 else 8
-port = sys.argv[2] if len(sys.argv) > 2 else "/dev/ttyACM0"
+import glob
+port = sys.argv[2] if len(sys.argv) > 2 else (sorted(glob.glob("/dev/ttyACM*")) or ["/dev/ttyACM0"])[0]
 with serial.Serial(port, 115200) as s:
     s.dtr = False
     s.rts = True

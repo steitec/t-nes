@@ -2,7 +2,7 @@
 # Write the app into a T-Boot slot over USB: scripts/flash-slot.sh [1|2] [port]
 set -e
 SLOT=${1:-1}
-PORT=${2:-/dev/ttyACM0}
+PORT=${2:-$(ls /dev/ttyACM* 2>/dev/null | head -1)}
 case "$SLOT" in
   1) ADDR=0x1A0000 ;;
   2) ADDR=0x6A0000 ;;
