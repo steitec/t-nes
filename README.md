@@ -12,7 +12,14 @@
 `.nes` files on the SD card, the sound comes out of the built-in speaker, and it runs as a slot of
 **[T-Boot](https://github.com/steitec/t-boot)**, a launcher for the T-Deck, or standalone.
 
-Details: [docs/TDECK.md](docs/TDECK.md) · [Changelog](CHANGELOG.md)
+> [!IMPORTANT]
+> **Keyboard firmware required.** To use the keyboard as a gamepad (keys held, several keys at once), the T-Deck's
+> keyboard controller needs the **[T-Keyboard firmware](https://github.com/steitec/t-keyboard)**. The stock LilyGO
+> firmware only reports key presses, so games are not really playable with it. t-NES checks the firmware at start
+> and shows a notice if it is old or missing. How to flash it: see the
+> [T-Keyboard README](https://github.com/steitec/t-keyboard#readme).
+
+**Documentation: [Wiki](https://github.com/steitec/t-nes/wiki)** · Details: [docs/TDECK.md](docs/TDECK.md) · [Changelog](CHANGELOG.md)
 
 ### Quick install with T-Boot
 
@@ -22,8 +29,7 @@ Details: [docs/TDECK.md](docs/TDECK.md) · [Changelog](CHANGELOG.md)
 3. Copy your `.nes` games into the folder `/nes/` on the SD card (FAT32), then start t-NES from T-Boot.
    Without a card reader, games can be copied over USB while t-NES runs (see [docs/TDECK.md](docs/TDECK.md)).
 
-For the keyboard to work as a gamepad, the keyboard controller needs the
-**[T-Keyboard firmware](https://github.com/steitec/t-keyboard)**. With the stock firmware t-NES shows a notice at start.
+Remember the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller (see above).
 
 ### Controls
 
