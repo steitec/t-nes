@@ -58,6 +58,7 @@ Copy games over USB while t-NES runs (no card reader needed):
 ~/.platformio/penv/bin/python scripts/nes_upload.py put game.nes other.nes
 ~/.platformio/penv/bin/python scripts/nes_upload.py ls
 ~/.platformio/penv/bin/python scripts/nes_upload.py rm game.nes
+~/.platformio/penv/bin/python scripts/nes_upload.py shot screen.png   # screenshot of the display (PNG)
 ```
 
 ## Settings

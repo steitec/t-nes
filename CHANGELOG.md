@@ -3,6 +3,11 @@
 Changes of t-NES, the NES emulator for the LilyGO T-Deck. Releases are git tags `vMAJOR.MINOR.PATCH` with an app
 image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes the version from `git describe`.
 
+## Unreleased
+
+- USB screenshot: `scripts/nes_upload.py shot screen.png` saves what the display shows as a PNG.
+- `nes_upload.py` reads whole lines (much faster).
+
 ## 0.1.0 – 2026-12-17
 
 - First version: nofrendo core (from Esp32-S3-nes-emulator-by-DSN), NES picture 1:1 on the T-Deck display,
