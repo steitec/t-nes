@@ -331,7 +331,11 @@ static void playGame(const std::string &path) {
       }
       return v;
     };
-    sel = listScreen("t-NES", items, sel, nullptr, false);
+    bool tb = TDeckBoard::underTBoot();
+    sel = listScreen("t-NES", items, sel, nullptr, tb); // under T-Boot: back = return to T-Boot
+    if (sel < 0) {
+      backToTBoot();
+    }
     if (sel == 0) {
       settingsScreen();
     } else if (!problem && sel > 0) {
