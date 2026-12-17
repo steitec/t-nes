@@ -26,10 +26,25 @@ void test_decode() {
   TEST_ASSERT_EQUAL_HEX32('b', cps[1]);
 }
 
+void test_wrap() {
+  auto l = wrapText("Für t-NES wird die T-Keyboard-Firmware benötigt: github.com/steitec/t-keyboard", 40);
+  TEST_ASSERT_EQUAL(2, (int)l.size());
+  TEST_ASSERT_EQUAL_STRING("Für t-NES wird die T-Keyboard-Firmware", l[0].c_str());
+  TEST_ASSERT_EQUAL_STRING("benötigt: github.com/steitec/t-keyboard", l[1].c_str());
+  // a word longer than the line is split hard
+  l = wrapText("abcdefghij xy", 4);
+  TEST_ASSERT_EQUAL(4, (int)l.size());
+  TEST_ASSERT_EQUAL_STRING("abcd", l[0].c_str());
+  TEST_ASSERT_EQUAL_STRING("ij", l[2].c_str());
+  TEST_ASSERT_EQUAL_STRING("xy", l[3].c_str());
+  TEST_ASSERT_EQUAL(0, (int)wrapText("", 10).size());
+}
+
 int main(int, char **) {
   UNITY_BEGIN();
   RUN_TEST(test_fit);
   RUN_TEST(test_exact_length_not_cut);
   RUN_TEST(test_decode);
+  RUN_TEST(test_wrap);
   return UNITY_END();
 }

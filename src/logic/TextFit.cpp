@@ -68,3 +68,57 @@ std::string fitText(const std::string &utf8, size_t maxCols) {
   }
   return utf8.substr(0, i) + "\xE2\x80\xA6";
 }
+
+std::vector<std::string> wrapText(const std::string &utf8, size_t maxCols) {
+  std::vector<std::string> lines;
+  std::string line, word;
+  size_t lineCols = 0, wordCols = 0;
+  auto flushWord = [&]() {
+    if (wordCols == 0) {
+      return;
+    }
+    if (lineCols > 0 && lineCols + 1 + wordCols > maxCols) {
+      lines.push_back(line);
+      line.clear();
+      lineCols = 0;
+    }
+    if (lineCols > 0) {
+      line += ' ';
+      lineCols++;
+    }
+    line += word;
+    lineCols += wordCols;
+    word.clear();
+    wordCols = 0;
+  };
+  for (size_t i = 0; i < utf8.size();) {
+    size_t len = 1;
+    unsigned char c = utf8[i];
+    if (c >= 0xF0) len = 4;
+    else if (c >= 0xE0) len = 3;
+    else if (c >= 0xC0) len = 2;
+    std::string cp = utf8.substr(i, len);
+    i += len;
+    if (cp == " ") {
+      flushWord();
+      continue;
+    }
+    if (wordCols == maxCols) { // hard split of a too long word
+      if (lineCols > 0) {
+        lines.push_back(line);
+        line.clear();
+        lineCols = 0;
+      }
+      lines.push_back(word);
+      word.clear();
+      wordCols = 0;
+    }
+    word += cp;
+    wordCols++;
+  }
+  flushWord();
+  if (lineCols > 0) {
+    lines.push_back(line);
+  }
+  return lines;
+}
