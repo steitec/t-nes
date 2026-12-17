@@ -21,8 +21,11 @@ struct ListItem {
 // A list with a selection bar. Returns the chosen index, -1 for back (if allowed).
 // leftRight(index, dir): change a value in place; return true if the items have to be rebuilt.
 // Without leftRight (or when it returns false) left/right turn a page.
+// refresh: polled while waiting; true = the items are outdated: returns LIST_REFRESH
+constexpr int LIST_REFRESH = -2;
 int listScreen(const std::string &title, const std::function<std::vector<ListItem>()> &items, int sel,
-               const std::function<bool(int, int)> &leftRight = nullptr, bool backAllowed = true);
+               const std::function<bool(int, int)> &leftRight = nullptr, bool backAllowed = true,
+               const std::function<bool()> &refresh = nullptr);
 
 void messageScreen(const std::string &title, const std::vector<std::string> &lines, bool waitForOk);
 void firmwareNotice(KbFirmware fw); // waits for a click or Enter

@@ -309,6 +309,7 @@ static void playGame(const std::string &path) {
 [[noreturn]] static void gameList() {
   int sel = 0;
   while (true) {
+    unsigned uploads = UsbUpload::generation();
     std::vector<RomEntry> roms;
     const char *problem = nullptr;
     if (!SdCard::ok()) {
@@ -332,7 +333,12 @@ static void playGame(const std::string &path) {
       return v;
     };
     bool tb = TDeckBoard::underTBoot();
-    sel = listScreen("t-NES", items, sel, nullptr, tb); // under T-Boot: back = return to T-Boot
+    // under T-Boot: back = return to T-Boot; rebuilt when games arrive over USB
+    sel = listScreen("t-NES", items, sel, nullptr, tb, [&]() { return UsbUpload::generation() != uploads; });
+    if (sel == LIST_REFRESH) {
+      sel = 0;
+      continue;
+    }
     if (sel < 0) {
       backToTBoot();
     }

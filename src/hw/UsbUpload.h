@@ -4,4 +4,5 @@
 
 namespace UsbUpload {
 void begin(); // after SdCard::begin(); task on core 0
+unsigned generation(); // counts finished uploads and removals (the game list rebuilds when it changes)
 }

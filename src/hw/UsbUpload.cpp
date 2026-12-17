@@ -4,6 +4,7 @@
 #include "SdCard.h"
 #include "UploadCmd.h"
 #include <Arduino.h>
+#include <atomic>
 #include <cstdarg>
 #include <cstdio>
 #include <dirent.h>
@@ -12,6 +13,7 @@
 
 static constexpr uint32_t DATA_TIMEOUT_MS = 5000;
 static constexpr size_t CHUNK = 4096;
+static std::atomic<unsigned> gen{0};
 
 static void reply(const char *fmt, ...) {
   char buf[300];
@@ -49,7 +51,9 @@ static void cmdRemove(const std::string &name) {
     return;
   }
   std::string p = std::string(ROM_DIR) + "/" + name;
-  reply(remove(p.c_str()) == 0 ? "OK" : "ERR remove failed");
+  bool ok = remove(p.c_str()) == 0;
+  if (ok) gen++;
+  reply(ok ? "OK" : "ERR remove failed");
 }
 
 static void cmdPut(const UploadCmd &c) {
@@ -95,6 +99,7 @@ static void cmdPut(const UploadCmd &c) {
   if (ok && got == c.size && crc == c.crc) {
     remove(path.c_str());
     ok = rename(tmp.c_str(), path.c_str()) == 0;
+    if (ok) gen++;
   } else {
     remove(tmp.c_str());
   }
@@ -134,5 +139,6 @@ static void uploadTask(void *) {
 }
 
 namespace UsbUpload {
+unsigned generation() { return gen.load(); }
 void begin() { xTaskCreatePinnedToCore(uploadTask, "upload", 6144, nullptr, 1, nullptr, 0); }
 } // namespace UsbUpload

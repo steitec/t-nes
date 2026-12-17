@@ -23,7 +23,6 @@ static uint8_t pressHead = 0, pressCount = 0;
 static std::atomic<uint32_t> lastActivity{0};
 static std::atomic<int> lightRequest{-1};  // duty to write, -1 none
 static std::atomic<int> sleepRequest{-1};  // 1 sleep, 0 wake, -1 none
-static std::atomic<bool> releaseRequest{false};
 static std::atomic<bool> charModeRequest{false};
 static std::atomic<bool> charModeDone{false};
 
@@ -99,14 +98,6 @@ void Keyboard::pushPress(uint8_t key) {
 
 void Keyboard::poll() {
   uint32_t now = millis();
-  if (releaseRequest.exchange(false)) {
-    portENTER_CRITICAL(&mux);
-    events.releaseAll();
-    rawIgnored = rawPrev;
-    taps.clear();
-    pressCount = 0;
-    portEXIT_CRITICAL(&mux);
-  }
   if (fw == KbFirmware::TKeyboard) {
     int light = lightRequest.exchange(-1);
     if (light >= 0) {
@@ -224,7 +215,16 @@ uint8_t Keyboard::takeNewPress() {
   return k;
 }
 
-void Keyboard::releaseAll() { releaseRequest.store(true); }
+// synchronous: the next held() in the caller already sees the keys as released
+// (the decoder state is only touched under mux, so no need to wait for the task)
+void Keyboard::releaseAll() {
+  portENTER_CRITICAL(&mux);
+  events.releaseAll();
+  rawIgnored = rawPrev;
+  taps.clear();
+  pressCount = 0;
+  portEXIT_CRITICAL(&mux);
+}
 uint32_t Keyboard::lastActivityMs() const { return lastActivity.load(); }
 void Keyboard::setLight(uint8_t duty) { lightRequest.store(duty); }
 void Keyboard::sleep(bool asleep) { sleepRequest.store(asleep ? 1 : 0); }

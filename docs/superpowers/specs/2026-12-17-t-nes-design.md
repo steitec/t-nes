@@ -101,7 +101,7 @@ Zelda-Spielstand bleibt erhalten, jederzeit einen Savestate anlegen/laden, zurü
 - Keine Skalierung/Streckung des Bildes, kein Touch, kein BLE, kein OTA. WLAN nur kurz beim Start für die
   Uhrzeit (siehe oben), keine eigene WLAN-Einstellung, keine anderen Netzfunktionen.
 - Keine Pro-Spiel-Belegung (eine Belegung für alle Spiele).
-- Kein ROM-Upload über USB und kein Screenshot-Tool im ersten Schritt (t-64 hat beides; spätere Erweiterung).
+- Kein Screenshot-Tool im ersten Schritt (spätere Erweiterung). Der ROM-Upload über USB (`scripts/nes_upload.py`, wie in t-64) ist doch dabei: auf Wunsch des Nutzers vorgezogen.
 - Kein Eintrag im T-Boot-Katalog im ersten Schritt (eigener Schritt nach dem ersten Release).
 - Keine Zip-Archive, kein FDS (Famicom Disk System).
 

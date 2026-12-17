@@ -37,11 +37,15 @@ Ui pollUi() {
   return Ui::None;
 }
 
-static Ui waitUi() {
+// Ui::None only when refresh() says the screen is outdated
+static Ui waitUi(const std::function<bool()> &refresh = nullptr) {
   while (true) {
     Ui u = pollUi();
     if (u != Ui::None) {
       return u;
+    }
+    if (refresh && refresh()) {
+      return Ui::None;
     }
     if (uiIdle) {
       uiIdle();
@@ -64,7 +68,8 @@ static void header(const std::string &title) {
 static void footer(const char *text) { screen.text(0, FOOTER_ROW, text, COL_DIM, COL_BG); }
 
 int listScreen(const std::string &title, const std::function<std::vector<ListItem>()> &items, int sel,
-               const std::function<bool(int, int)> &leftRight, bool backAllowed) {
+               const std::function<bool(int, int)> &leftRight, bool backAllowed,
+               const std::function<bool()> &refresh) {
   std::vector<ListItem> list = items();
   if (list.empty()) {
     return -1;
@@ -101,7 +106,10 @@ int listScreen(const std::string &title, const std::function<std::vector<ListIte
     }
     footer(backAllowed ? "W/S w\xC3\xA4hlen  Enter OK  L\xC3\xB6schen zur\xC3\xBC" "ck" : "W/S w\xC3\xA4hlen  Enter OK");
     screen.flush();
-    Ui u = waitUi();
+    Ui u = waitUi(refresh);
+    if (u == Ui::None) {
+      return LIST_REFRESH;
+    }
     if (u == Ui::Back && backAllowed) {
       return -1;
     }
