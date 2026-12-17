@@ -16,16 +16,12 @@ def wait_line(port, prefix="NES:", timeout=10.0):
     end = time.time() + timeout
     buf = b""
     while time.time() < end:
-        c = port.read(1)
-        if not c:
-            continue
-        if c == b"\n":
+        buf += port.read_until(b"\n", 8192)  # whole line at once (fast), or what came until the port timeout
+        if buf.endswith(b"\n"):
             line = buf.decode(errors="replace").strip()
             buf = b""
             if line.startswith(prefix):
                 return line[len(prefix):]
-        else:
-            buf += c
     raise TimeoutError("no answer from t-NES (is it running?)")
 
 
@@ -62,8 +58,16 @@ def png(path, w, h, rows):
                 + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
+def drain(port, quiet=0.6):
+    """wait until the device sends nothing (e.g. the rest of an aborted screenshot)"""
+    end = time.time() + quiet
+    while time.time() < end:
+        if port.read(4096):
+            end = time.time() + quiet
+
+
 def shot(port, path):
-    port.reset_input_buffer()
+    drain(port)
     port.write(b"NESSHOT\n")
     head = wait_line(port).split()
     if len(head) != 3 or head[0] != "SHOT":
