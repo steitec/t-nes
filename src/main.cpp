@@ -5,6 +5,8 @@
 #include <dirent.h>
 #include "board/TDeckBoard.h"
 #include "emu/NesRunner.h"
+#include "emu/SaveData.h"
+#include "hw/Storage.h"
 #include "emu/VideoPipe.h"
 #include "hw/Audio.h"
 #include "hw/Display.h"
@@ -50,6 +52,8 @@ void setup() {
     return;
   }
   UsbUpload::begin();
+  Storage::begin();
+  Storage::recover(ROM_DIR);
   for (auto &n : SdCard::list("/sd")) {
     Serial.printf("sd root file: %s\n", n.c_str());
   }
@@ -71,7 +75,10 @@ void setup() {
     message("Keine Spiele in /nes/ gefunden.", "");
     return;
   }
-  int pick = 0; // Task 8: first game; a key 1..3 at start picks another (test only)
+  int pick = 0; // test main: prefers Zelda (battery RAM) for the save test
+  for (size_t i = 0; i < roms.size(); i++) {
+    if (roms[i].file.find("Zelda") != std::string::npos) pick = (int)i;
+  }
   std::string path = std::string(ROM_DIR) + "/" + roms[pick].file;
   Serial.printf("heap internal %u psram %u\n", heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                 heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
@@ -79,6 +86,7 @@ void setup() {
     message("Fehler:", runner.lastError());
     return;
   }
+  SaveData::onGameLoaded();
   Serial.printf("loaded %s, sram %u\n", path.c_str(), (unsigned)runner.sramSize());
   VideoPipe::pause(false);
 }
@@ -93,6 +101,18 @@ void loop() {
   runner.step(keys.nesBits(keyboard.held()));
   busyUs += micros() - a;
   frames++;
+  static uint32_t frameNo = 0;
+  SaveData::tick(++frameNo);
+  if (frameNo == 20 * 60 || frameNo == 30 * 60) { // test: save state at 20 s, load it at 30 s
+    VideoPipe::pause(true);
+    Audio::silence();
+    bool ok = frameNo == 20 * 60 ? SaveData::saveState(0) : SaveData::loadState(0);
+    SaveData::SlotInfo si = SaveData::slotInfo(0);
+    Serial.printf("state test %s: %d, label %s\n", frameNo == 20 * 60 ? "save" : "load", ok,
+                  slotLabel(0, si.state, si.timeValid, si.when.tm_mday, si.when.tm_mon + 1,
+                            si.when.tm_hour, si.when.tm_min).c_str());
+    VideoPipe::pause(false);
+  }
   if (millis() - t0 >= 5000) {
     static uint32_t lastPushed = 0;
     uint32_t p = VideoPipe::pushedFrames();
