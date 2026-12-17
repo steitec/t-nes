@@ -37,6 +37,34 @@ UploadCmd parseUploadLine(const std::string &line) {
     c.kind = UploadCmd::List;
   } else if (line == "NESSHOT") {
     c.kind = UploadCmd::Shot;
+  } else if (line.rfind("NESKEY ", 0) == 0) {
+    std::string rest = line.substr(7);
+    size_t sp = rest.find(' ');
+    std::string list = rest.substr(0, sp);
+    uint32_t ms = 100;
+    if (sp != std::string::npos && (!parseUint(rest.substr(sp + 1), 10, ms) || ms > 10000)) {
+      return c;
+    }
+    size_t pos = 0;
+    while (pos <= list.size()) {
+      size_t comma = list.find(',', pos);
+      if (comma == std::string::npos) comma = list.size();
+      uint32_t k;
+      if (!parseUint(list.substr(pos, comma - pos), 10, k) || k > 34) {
+        return c;
+      }
+      c.keys.push_back((uint8_t)k);
+      pos = comma + 1;
+    }
+    c.size = ms;
+    c.kind = UploadCmd::Key;
+  } else if (line.rfind("NESNAV ", 0) == 0) {
+    std::string d = line.substr(7);
+    c.nav = d == "up" ? Nav::Up : d == "down" ? Nav::Down : d == "left" ? Nav::Left : d == "right" ? Nav::Right
+          : d == "click" ? Nav::Click : Nav::None;
+    if (c.nav != Nav::None) {
+      c.kind = UploadCmd::NavCmd;
+    }
   } else if (line.rfind("NESRM ", 0) == 0) {
     c.kind = UploadCmd::Remove;
     c.name = line.substr(6);

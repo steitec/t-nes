@@ -43,6 +43,19 @@ void Trackball::begin() {
 
 bool Trackball::buttonDown() const { return digitalRead(TB_CLICK) == LOW; }
 
+void Trackball::remote(Nav n) {
+  portENTER_CRITICAL(&mux);
+  if (n == Nav::Click) {
+    nav.click();
+  } else {
+    for (int i = 0; i < NavInput::PULSES_PER_STEP; i++) {
+      nav.pulse(n);
+    }
+  }
+  portEXIT_CRITICAL(&mux);
+  lastActivity.store(millis());
+}
+
 void Trackball::ignoreHeldClick() { clicks.reset(stable); }
 
 Nav Trackball::take() {

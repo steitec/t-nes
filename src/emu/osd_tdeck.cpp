@@ -117,13 +117,24 @@ extern "C" int osd_installtimer(int frequency, void *func, int funcsize, void *c
 // --- log ---
 extern "C" int nofrendo_log_init(void) { return 0; }
 extern "C" void nofrendo_log_shutdown(void) {}
+// The core logs a lot while games run (e.g. "VRAM read at ..." about 50 times a
+// second in Super Mario Bros. 3). Every line costs emulation time, so the core's
+// log is only printed in debug builds (CORE_DEBUG_LEVEL >= 4).
+#if CORE_DEBUG_LEVEL >= 4
+static constexpr bool CORE_LOG = true;
+#else
+static constexpr bool CORE_LOG = false;
+#endif
 extern "C" int nofrendo_log_print(const char *s) {
-  if (s) {
+  if (CORE_LOG && s) {
     Serial.print(s);
   }
   return 0;
 }
 extern "C" int nofrendo_log_printf(const char *format, ...) {
+  if (!CORE_LOG) {
+    return 0;
+  }
   va_list args;
   va_start(args, format);
   int n = Serial.vprintf(format, args);

@@ -13,6 +13,7 @@ public:
   HeldKeys held() const;            // keys held right now
   uint8_t takeNewPress();           // next newly pressed key number, KEY_NONE if none
   void releaseAll();                // held keys stay silent until pressed again; drops pending presses
+  void remoteKey(uint8_t key, bool down); // remote control over USB: works like the real key
   uint32_t lastActivityMs() const;  // millis() of the last press or release
   void setLight(uint8_t duty);      // T-Keyboard only
   void sleep(bool asleep);          // 0x05 / 0x06, T-Keyboard only

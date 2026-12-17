@@ -21,6 +21,7 @@ static CharTaps taps;                // character mode
 static uint8_t presses[8];
 static uint8_t pressHead = 0, pressCount = 0;
 static std::atomic<uint32_t> lastActivity{0};
+static HeldKeys remoteHeld = 0, remoteIgnored = 0; // remote control (USB)
 static std::atomic<int> lightRequest{-1};  // duty to write, -1 none
 static std::atomic<int> sleepRequest{-1};  // 1 sleep, 0 wake, -1 none
 static std::atomic<bool> charModeRequest{false};
@@ -199,6 +200,7 @@ HeldKeys Keyboard::held() const {
   case KbFirmware::OriginalChars: h = taps.held(now); break;
   default: break;
   }
+  h |= remoteHeld & ~remoteIgnored;
   portEXIT_CRITICAL(&mux);
   return h;
 }
@@ -223,7 +225,26 @@ void Keyboard::releaseAll() {
   rawIgnored = rawPrev;
   taps.clear();
   pressCount = 0;
+  remoteIgnored = remoteHeld;
   portEXIT_CRITICAL(&mux);
+}
+
+void Keyboard::remoteKey(uint8_t key, bool down) {
+  if (key >= KEY_COUNT) {
+    return;
+  }
+  HeldKeys bit = (HeldKeys)1 << key;
+  portENTER_CRITICAL(&mux);
+  if (down) {
+    remoteHeld |= bit;
+    remoteIgnored &= ~bit;
+    pushPress(key);
+  } else {
+    remoteHeld &= ~bit;
+    remoteIgnored &= ~bit;
+  }
+  portEXIT_CRITICAL(&mux);
+  lastActivity.store(millis());
 }
 uint32_t Keyboard::lastActivityMs() const { return lastActivity.load(); }
 void Keyboard::setLight(uint8_t duty) { lightRequest.store(duty); }

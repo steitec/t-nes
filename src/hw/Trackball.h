@@ -10,6 +10,7 @@ public:
   bool buttonDown() const;
   void ignoreHeldClick();           // a click still held now does not count when released
   uint32_t lastActivityMs() const;
+  void remote(Nav n);               // remote control over USB: one step or a click
 };
 
 extern Trackball trackball;

@@ -5,10 +5,13 @@
 #include "UploadCmd.h"
 #include "../emu/VideoPipe.h"
 #include "../ui/TextScreen.h"
+#include "Keyboard.h"
+#include "Trackball.h"
 #include <Arduino.h>
 #include <atomic>
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 #include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -16,6 +19,13 @@
 static constexpr uint32_t DATA_TIMEOUT_MS = 5000;
 static constexpr size_t CHUNK = 4096;
 static std::atomic<unsigned> gen{0};
+
+// While a host talks to us it reads everything: answers may wait for it (no lost
+// bytes). Otherwise Serial does not wait (main.cpp), so logs never slow the game.
+struct HostTalk {
+  HostTalk() { Serial.setTxTimeoutMs(250); }
+  ~HostTalk() { Serial.setTxTimeoutMs(0); }
+};
 
 static void reply(const char *fmt, ...) {
   char buf[300];
@@ -118,7 +128,7 @@ static void cmdPut(const UploadCmd &c) {
 static void cmdShot() {
   reply("SHOT 320 240");
   static uint16_t px[320];
-  static char line[5 + 320 * 4 + 2];
+  static char line[6 + 320 * 4 + 2];
   bool game = VideoPipe::showing();
   for (int y = 0; y < 240; y++) {
     if (game) {
@@ -126,13 +136,45 @@ static void cmdShot() {
     } else {
       screen.shownLine(y, px);
     }
-    int n = snprintf(line, sizeof(line), "NES:D ");
+    static const char hex[] = "0123456789abcdef";
+    char *p = line;
+    memcpy(p, "NES:D ", 6);
+    p += 6;
     for (int x = 0; x < 320; x++) {
-      n += snprintf(line + n, sizeof(line) - n, "%04x", px[x]);
+      uint16_t v = px[x];
+      *p++ = hex[v >> 12];
+      *p++ = hex[(v >> 8) & 15];
+      *p++ = hex[(v >> 4) & 15];
+      *p++ = hex[v & 15];
     }
-    Serial.println(line);
+    *p++ = '\n';
+    Serial.write((const uint8_t *)line, p - line);
   }
   reply("END");
+}
+
+// remote control: keys pressed by NESKEY are released here when their time is up
+static uint32_t releaseAt[KEY_COUNT] = {};
+static bool remoteDown[KEY_COUNT] = {};
+
+static void cmdKey(const UploadCmd &c) {
+  uint32_t until = millis() + c.size;
+  for (uint8_t k : c.keys) {
+    keyboard.remoteKey(k, true);
+    remoteDown[k] = true;
+    releaseAt[k] = until;
+  }
+  reply("OK");
+}
+
+static void releaseDueKeys() {
+  uint32_t now = millis();
+  for (int k = 0; k < KEY_COUNT; k++) {
+    if (remoteDown[k] && (int32_t)(now - releaseAt[k]) >= 0) {
+      keyboard.remoteKey(k, false);
+      remoteDown[k] = false;
+    }
+  }
 }
 
 static void uploadTask(void *) {
@@ -142,8 +184,9 @@ static void uploadTask(void *) {
       int ch = Serial.read();
       if (ch == '\n') {
         UploadCmd c = parseUploadLine(line);
+        HostTalk talk;
         line.clear();
-        if (!SdCard::ok() && c.kind != UploadCmd::None && c.kind != UploadCmd::Shot) {
+        if (!SdCard::ok() && (c.kind == UploadCmd::List || c.kind == UploadCmd::Put || c.kind == UploadCmd::Remove)) {
           reply("ERR no SD card");
           continue;
         }
@@ -152,17 +195,20 @@ static void uploadTask(void *) {
         case UploadCmd::Put: cmdPut(c); break;
         case UploadCmd::Remove: cmdRemove(c.name); break;
         case UploadCmd::Shot: cmdShot(); break;
+        case UploadCmd::Key: cmdKey(c); break;
+        case UploadCmd::NavCmd: trackball.remote(c.nav); reply("OK"); break;
         default: break;
         }
       } else if (ch != '\r' && line.size() < 300) {
         line += (char)ch;
       }
     }
-    vTaskDelay(pdMS_TO_TICKS(20));
+    releaseDueKeys();
+    vTaskDelay(pdMS_TO_TICKS(10));
   }
 }
 
 namespace UsbUpload {
 unsigned generation() { return gen.load(); }
-void begin() { xTaskCreatePinnedToCore(uploadTask, "upload", 6144, nullptr, 1, nullptr, 0); }
+void begin() { xTaskCreatePinnedToCore(uploadTask, "upload", 6144, nullptr, 2, nullptr, 0); }
 } // namespace UsbUpload
