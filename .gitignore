@@ -1,0 +1,5 @@
+.pio/
+.superpowers/
+__pycache__
+build*
+tmp
