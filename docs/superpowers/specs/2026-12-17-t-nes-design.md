@@ -60,6 +60,14 @@ Zelda-Spielstand bleibt erhalten, jederzeit einen Savestate anlegen/laden, zurü
 - **Savestates:** 4 Plätze pro Spiel, Dateien `/nes/<name>.ss0` … `.ss3` (Format SNSS von nofrendo). Im Menü
   „Speichern“ und „Laden“ mit Platzwahl; die Liste zeigt je Platz „leer“ oder „belegt“. Überschreiben eines
   belegten Platzes ohne Rückfrage (Klick = speichern), Laden eines leeren Platzes geht nicht.
+- **Savestate und Batterie-Spielstand:** Ein Savestate ist eine vollständige Momentaufnahme, einschließlich des
+  Batterie-SRAM (SNSS-SRAM-Block bleibt drin). Laden setzt also auch den normalen Spielstand zurück. Damit dabei
+  nichts verloren geht, wird **vor jedem Laden** eines Savestates die vorhandene `/nes/<name>.sav` nach
+  `/nes/<name>.sav.bak` kopiert (eine Sicherung, ältere `.sav.bak` wird überschrieben; ohne `.sav` keine Sicherung).
+  Erst danach wird der Savestate geladen und das SRAM wie gewohnt in die `.sav` geschrieben. Zurückholen geht von
+  Hand (Datei umbenennen), nicht über das Menü.
+- Einstellungen auch außerhalb des Spiels: Die Spieleliste hat einen Eintrag „Einstellungen“ (erreichbar auch ohne
+  ROMs auf der Karte) mit Tastenbelegung, Lautstärke und – nur ohne T-Boot – Schlafzeit und Tastaturlicht-Stufe.
 - In-Game-Menü (Spiel pausiert, Ton stumm): Weiter, Savestate speichern, Savestate laden, Lautstärke,
   Tastenbelegung, Reset, Spieleliste, Ausschalten, Zurück zu T-Boot (nur unter T-Boot).
 - Schlaf nach Inaktivität wie t-64: Zeit aus T-Boot (`tbootSleepMinutes()`), ohne T-Boot aus den eigenen
@@ -144,6 +152,8 @@ Basis aus, weil DSN derselbe Kern bereits für ESP32-S3/Arduino ist.
 - T-Keyboard-Firmware ist die Voraussetzung; bei alter/nicht kompatibler Firmware ein Hinweis beim Start.
 - Standardbelegung WASD / K=B / L=A / Enter=Start / rechte Shift=Select, im Einstellungs-Bildschirm änderbar.
 - Savestates einbauen.
+- Savestate enthält den Batterie-Spielstand; vor dem Laden Sicherung der `.sav` als `.sav.bak`.
+- Repos: GitHub `steitec/t-nes` (Stil wie t-64) und NAS `TNES.git`.
 - Weg A.
 
 ## Entscheidungen des Designers (vom Nutzer korrigierbar)
@@ -152,6 +162,10 @@ Basis aus, weil DSN derselbe Kern bereits für ESP32-S3/Arduino ist.
 - 4 Savestate-Plätze pro Spiel, keine Vorschaubilder, keine Zeitstempel (das T-Deck hat keine gestellte Uhr).
 - Menü im Spiel per Trackball-Klick (kurz, da der Trackball im Spiel sonst nichts tut) oder Alt + Backspace.
 - Bild 1:1 mit schwarzen Rändern.
+- Einstellungs-Eintrag in der Spieleliste; Schlafzeit/Tastaturlicht dort nur ohne T-Boot (unter T-Boot gelten dessen
+  Werte, wie in t-64).
+- Alt + Backspace (Menü) hat Vorrang vor der Belegung; wird Alt oder Backspace einer NES-Taste zugewiesen, bleibt
+  das Menü-Kürzel trotzdem aktiv.
 - Notbetrieb über Raw-Modus bzw. Zeichenmodus nach dem Hinweis, statt die App zu blockieren.
 
 ## Dem Builder überlassen
