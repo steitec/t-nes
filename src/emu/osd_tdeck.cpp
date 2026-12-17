@@ -7,6 +7,7 @@
 #include <cstring>
 #include <esp_heap_caps.h>
 #include "Paths.h"
+#include "VideoPipe.h"
 
 extern "C" {
 #include "noftypes.h"
@@ -90,14 +91,8 @@ extern "C" void osd_getmouse(int *x, int *y, int *button) {
   *x = *y = *button = 0;
 }
 
-// --- video: VideoPipe (Task 8) ---
-static bitmap_t *frame = nullptr;
-extern "C" bitmap_t *vid_getbuffer(void) {
-  if (!frame) {
-    frame = bmp_create(NES_SCREEN_WIDTH, NES_SCREEN_HEIGHT, 0);
-  }
-  return frame;
-}
+// --- video: VideoPipe ---
+extern "C" bitmap_t *vid_getbuffer(void) { return VideoPipe::backBuffer(); }
 extern "C" void osd_getvideoinfo(vidinfo_t *info) {
   info->default_width = NES_SCREEN_WIDTH;
   info->default_height = NES_SCREEN_HEIGHT;
@@ -106,7 +101,7 @@ extern "C" void osd_getvideoinfo(vidinfo_t *info) {
 extern "C" int vid_init(int width, int height, viddriver_t *osd_driver) { return 0; }
 extern "C" void vid_shutdown(void) {}
 extern "C" int vid_setmode(int width, int height) { return 0; }
-extern "C" void vid_setpalette(rgb_t *pal) {}
+extern "C" void vid_setpalette(rgb_t *pal) { VideoPipe::setPalette(pal); }
 extern "C" void vid_flush(void) {}
 extern "C" void osd_togglefullscreen(int code) {}
 
