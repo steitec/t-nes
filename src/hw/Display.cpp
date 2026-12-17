@@ -49,7 +49,7 @@ void begin() {
   delay(150);
   command(0x11); // sleep out
   delay(120);
-  static const uint8_t madctl = 0x68; // MX | MV: landscape as in T-Boot; BGR: the panel has blue and red swapped
+  static const uint8_t madctl = 0x60; // MX | MV: landscape, as in T-Boot (and t-64)
   command(0x36, &madctl, 1);
   static const uint8_t colmod = 0x05; // 16 bit
   command(0x3A, &colmod, 1);
@@ -84,7 +84,7 @@ void begin() {
 
 void fill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
   static uint16_t line[WIDTH];
-  uint16_t c = swap16(color);
+  uint16_t c = panelColor(color);
   for (int i = 0; i < w; i++) {
     line[i] = c;
   }

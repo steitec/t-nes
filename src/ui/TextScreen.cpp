@@ -45,7 +45,7 @@ void TextScreen::drawRow(int row) {
   static uint16_t px[Display::WIDTH * 8];
   for (int col = 0; col < COLS; col++) {
     const Cell &c = cells[row][col];
-    uint16_t fg = swap16(c.fg), bg = swap16(c.bg);
+    uint16_t fg = panelColor(c.fg), bg = panelColor(c.bg);
     static const uint8_t ellipsis[8] = {0, 0, 0, 0, 0, 0, 0x49, 0}; // "…": three dots
     const uint8_t *g = c.cp == 0x2026 ? ellipsis : font8x8Glyph(c.cp);
     for (int y = 0; y < 8; y++) {
