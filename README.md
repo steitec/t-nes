@@ -51,7 +51,7 @@ W/S + Enter, Backspace = back. The screens are in German.
 - Game menu: continue, save/load state, volume, key mapping, reset, game list, power off, back to T-Boot
 - Sleep after inactivity (T-Boot's setting under T-Boot), wake with a trackball click
 - Mappers 0–5, 7–11, 15, 16, 18, 19, 24, 32–34, 40–42, 46, 50, 64–66, 70, 73, 75, 78, 79, 85, 87, 93, 94, 99, 160,
-  229, 231 (tested: 1 Zelda, 3 Donkey Kong Classics, 4 Super Mario Bros. 3)
+  229, 231 (tested: 1 Zelda, 2 DuckTales, 3 Donkey Kong Classics, 4 Super Mario Bros. 3 and Tetris (Tengen))
 
 ### What does not work (yet)
 
