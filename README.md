@@ -4,6 +4,7 @@
 [![License](https://img.shields.io/github/license/steitec/t-nes)](LICENSE)
 [![Hardware](https://img.shields.io/badge/hardware-LilyGO%20T--Deck%20%2F%20Plus-blue)](https://lilygo.cc/products/t-deck)
 [![ESP32-S3](https://img.shields.io/badge/chip-ESP32--S3-orange)](https://www.espressif.com/en/products/socs/esp32-s3)
+[![T-Boot catalog](https://img.shields.io/badge/T--Boot-in%20catalog-teal)](https://github.com/steitec/t-boot-catalog)
 [![Wiki](https://img.shields.io/badge/docs-wiki-informational)](https://github.com/steitec/t-nes/wiki)
 
 **t-NES** brings NES games to the **LilyGO T-Deck** and **T-Deck Plus**. It is based on the nofrendo core from
@@ -24,10 +25,13 @@
 ### Quick install with T-Boot
 
 1. Install T-Boot from the browser: **[T-Boot web flasher](https://steitec.github.io/t-boot/)** (Chrome/Edge, T-Deck over USB).
-2. Download `t-nes-vX.Y.Z-app.bin` from the [latest release](https://github.com/steitec/t-nes/releases/latest),
-   copy it to the SD card and install it in T-Boot (**SD** → file → slot).
+2. Start T-Boot and connect to WiFi. Open the **Catalog**: t-NES is listed under **Tools** as *t-NES (NES Emulator)*.
+   Install it into a free slot.
 3. Copy your `.nes` games into the folder `/nes/` on the SD card (FAT32), then start t-NES from T-Boot.
    Without a card reader, games can be copied over USB while t-NES runs (see [docs/TDECK.md](docs/TDECK.md)).
+
+Without WiFi, download `t-nes-vX.Y.Z-app.bin` from the [latest release](https://github.com/steitec/t-nes/releases/latest),
+copy it to the SD card and install it in T-Boot (**SD** → file → slot).
 
 Remember the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller (see above).
 
