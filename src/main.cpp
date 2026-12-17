@@ -16,6 +16,7 @@
 #include "hw/UsbUpload.h"
 #include "ui/TextScreen.h"
 #include "KeyMap.h"
+#include "Settings.h"
 #include "Paths.h"
 #include "RomList.h"
 
@@ -36,6 +37,12 @@ void setup() {
   delay(300);
   Serial.printf("t-NES %s underTBoot=%d\n", esp_app_get_description()->version,
                 TDeckBoard::underTBoot() ? 1 : 0);
+  {
+    Settings st = loadSettings();
+    Serial.printf("settings: vol %u sleep %u light %u up-key %u\n", st.volume, st.sleepMin, st.kbLight, st.keys.key[0]);
+    Audio::setVolume(st.volume);
+    keys = st.keys;
+  }
   Display::begin();
   keyboard.begin();
   trackball.begin();
