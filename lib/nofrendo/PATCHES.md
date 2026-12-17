@@ -15,3 +15,10 @@ Not taken from DSN: `osd.cpp`, `tft_driver.h`, `turning.h`, `mem_shim.c` (the t-
 4. `nesstate.c` / `nesstate.h`: `state_save_to(path)` / `state_load_from(path)`. `state_save()` / `state_load()`
    call them with the old slot path.
 5. `gui.c`: `gui_sendmsg` only logs (`vsnprintf`, no overlay in the picture).
+
+## nes.c: no APU frame IRQ
+
+`nes_checkfiq()` no longer raises the frame IRQ. nofrendo does not model its acknowledge (reading `$4015`), so
+the IRQ fired every frame. Super Mario Bros. 3's IRQ handler expects only the MMC3 IRQ, never returned to its
+main loop and overflowed the stack (screen full of wrong tiles, no sound). Hardly any game relies on the
+frame IRQ.

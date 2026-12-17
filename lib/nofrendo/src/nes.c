@@ -272,7 +272,10 @@ static void nes_checkfiq(int cycles)
    if (nes.fiq_cycles <= 0)
    {
       nes.fiq_cycles += (int) NES_FIQ_PERIOD;
-      if (0 == (nes.fiq_state & 0xC0))
+      /* t-NES: the APU frame IRQ is not raised. nofrendo does not model its
+      ** acknowledge ($4015 read), so it fired again and again: Super Mario
+      ** Bros. 3 (MMC3 IRQ handler) overflowed its stack. Few games use it. */
+      if (0 && 0 == (nes.fiq_state & 0xC0))
       {
          nes.fiq_occurred = true;
          nes6502_irq();
