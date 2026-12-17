@@ -1,0 +1,13 @@
+{
+  "name": "nofrendo",
+  "version": "2.0.0+tnes",
+  "description": "NES emulation core (nofrendo by Matthew Conte) as used by espressif/esp32-nesemu and Esp32-S3-nes-emulator-by-DSN, patched for t-NES",
+  "license": "LGPL-2.0-only",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "flags": ["-O3", "-Wno-error", "-Wno-unused-variable", "-Wno-unused-function", "-Wno-pointer-sign", "-Wno-format", "-Wno-incompatible-pointer-types", "-Wno-int-conversion", "-Wno-implicit-function-declaration", "-Isrc"],
+    "includeDir": "src",
+    "srcDir": "src"
+  }
+}

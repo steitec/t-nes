@@ -6,6 +6,10 @@
 #include "hw/Trackball.h"
 #include "hw/Display.h"
 #include "ui/TextScreen.h"
+extern "C" {
+#include "nes.h"
+#include "nesstate.h"
+}
 
 void setup() {
   Serial.begin(115200);
@@ -25,6 +29,10 @@ void setup() {
   screen.text(0, 6, "Ein sehr langer Name, der am Rand abgeschnitten wird", COL_DIM, COL_BG);
   screen.text(0, 29, "unten links", COL_WARN, COL_BG);
   screen.flush();
+  // link check of the core (Task 7); replaced by NesRunner in Task 8
+  volatile void *probe[] = {(void *)nes_create, (void *)nes_insertcart, (void *)nes_frame,
+                            (void *)state_save_to, (void *)state_load_from};
+  Serial.printf("core %p %p %p %p %p\n", probe[0], probe[1], probe[2], probe[3], probe[4]);
 }
 
 void loop() {

@@ -1,0 +1,22 @@
+NES emulation core in lib/nofrendo
+==================================
+
+nofrendo (c) 1998-2000 Matthew Conte (matt@conte.com), with code by Neil Stevens and others.
+License: GNU Library General Public License version 2 (see the header of each file):
+
+  This program is free software; you can redistribute it and/or modify it under the terms of
+  version 2 of the GNU Library General Public License as published by the Free Software Foundation.
+  [...] Any permitted reproduction of these routines, in whole or in part, must bear this legend.
+
+libsnss.c / libsnss.h: (C) 2000 The SNSS Group, distributed with nofrendo.
+nofconfig.h: public domain.
+
+Path to t-NES:
+- espressif/esp32-nesemu (https://github.com/espressif/esp32-nesemu): nofrendo port for the ESP32;
+  Espressif's own code is Apache-2.0, the nofrendo component keeps its license.
+- derdacavga/Esp32-S3-nes-emulator-by-DSN (https://github.com/derdacavga/Esp32-S3-nes-emulator-by-DSN),
+  GPL-3.0: the same core, adapted for the ESP32-S3 and Arduino; map010.c comes from there.
+- t-NES changes: lib/nofrendo/PATCHES.md.
+
+The 8x8 font (src/ui/Font8x8.h) is font8x8 by Daniel Hepper (https://github.com/dhepper/font8x8),
+public domain.
