@@ -97,7 +97,7 @@ int listScreen(const std::string &title, const std::function<std::vector<ListIte
         screen.bar(row, COL_BAR);
       }
       screen.text(1, row, fitText(list[i].text, TextScreen::COLS - 2).c_str(),
-                  list[i].enabled ? COL_FG : COL_DIM, bg);
+                  !list[i].enabled ? COL_DIM : list[i].color ? list[i].color : COL_FG, bg);
     }
     if ((int)list.size() > PAGE) {
       char p[16];

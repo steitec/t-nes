@@ -26,6 +26,8 @@
 #include <esp_app_desc.h>
 
 static const char *TAG = "app";
+static constexpr int GAMES_FIRST = 2;            // game list: settings, gap, games
+static constexpr uint16_t COL_SETTINGS = 0x07FF; // cyan
 static Settings settings;
 static uint32_t wokeMs = 0;  // start of the game, wake-up: counts as activity
 static bool inGame = false;
@@ -322,9 +324,9 @@ static void playGame(const std::string &path) {
     }
     auto items = [&]() {
       std::vector<ListItem> v;
-      v.push_back({menuLabel(MenuItem::Settings)});
+      v.push_back({menuLabel(MenuItem::Settings), true, COL_SETTINGS});
+      v.push_back({"", false}); // gap between settings and games
       if (problem) {
-        v.push_back({"", false});
         v.push_back({problem, false});
       }
       for (const RomEntry &r : roms) {
@@ -344,8 +346,8 @@ static void playGame(const std::string &path) {
     }
     if (sel == 0) {
       settingsScreen();
-    } else if (!problem && sel > 0) {
-      playGame(std::string(ROM_DIR) + "/" + roms[sel - 1].file);
+    } else if (!problem && sel >= GAMES_FIRST) {
+      playGame(std::string(ROM_DIR) + "/" + roms[sel - GAMES_FIRST].file);
     }
   }
 }

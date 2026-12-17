@@ -17,6 +17,7 @@ extern std::function<void()> uiIdle;
 struct ListItem {
   std::string text;
   bool enabled = true;
+  uint16_t color = 0; // 0 = normal text colour
 };
 // A list with a selection bar. Returns the chosen index, -1 for back (if allowed).
 // leftRight(index, dir): change a value in place; return true if the items have to be rebuilt.
