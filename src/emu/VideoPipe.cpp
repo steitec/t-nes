@@ -102,6 +102,20 @@ void pause(bool p) {
 }
 
 bool busy() { return busyFlag.load(); }
+bool showing() { return !paused.load(); }
+
+void shownLine(int y, uint16_t *out) {
+  for (int x = 0; x < Display::WIDTH; x++) {
+    out[x] = 0;
+  }
+  if (!bufs[0]) {
+    return;
+  }
+  const uint8_t *src = bufs[back ^ 1]->line[y];
+  for (int x = 0; x < W; x++) {
+    out[X_OFFSET + x] = palette[src[x]];
+  }
+}
 uint32_t pushedFrames() { return pushed.load(); }
 
 } // namespace VideoPipe

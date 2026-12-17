@@ -12,6 +12,7 @@ public:
   void bar(int row, uint16_t bg);
   void flush();                       // changed rows to the display
   void invalidate();                  // next flush draws every row
+  void shownLine(int y, uint16_t *out) const; // pixels of display line y as shown (RGB565, for screenshots)
 
 private:
   struct Cell {

@@ -28,6 +28,7 @@ void test_parse() {
   TEST_ASSERT_EQUAL_HEX32(0x0a1b2c3d, c.crc);
   TEST_ASSERT_EQUAL_STRING("Legend of Zelda, The (USA) (Rev 1).nes", c.name.c_str());
   TEST_ASSERT_EQUAL((int)UploadCmd::List, (int)parseUploadLine("NESLS").kind);
+  TEST_ASSERT_EQUAL((int)UploadCmd::Shot, (int)parseUploadLine("NESSHOT").kind);
   c = parseUploadLine("NESRM zelda.sav");
   TEST_ASSERT_EQUAL((int)UploadCmd::Remove, (int)c.kind);
   TEST_ASSERT_EQUAL_STRING("zelda.sav", c.name.c_str());

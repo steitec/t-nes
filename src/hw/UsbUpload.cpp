@@ -3,6 +3,8 @@
 #include "Paths.h"
 #include "SdCard.h"
 #include "UploadCmd.h"
+#include "../emu/VideoPipe.h"
+#include "../ui/TextScreen.h"
 #include <Arduino.h>
 #include <atomic>
 #include <cstdarg>
@@ -112,6 +114,27 @@ static void cmdPut(const UploadCmd &c) {
   }
 }
 
+// what the display shows now: the game picture or the text screen
+static void cmdShot() {
+  reply("SHOT 320 240");
+  static uint16_t px[320];
+  static char line[5 + 320 * 4 + 2];
+  bool game = VideoPipe::showing();
+  for (int y = 0; y < 240; y++) {
+    if (game) {
+      VideoPipe::shownLine(y, px);
+    } else {
+      screen.shownLine(y, px);
+    }
+    int n = snprintf(line, sizeof(line), "NES:D ");
+    for (int x = 0; x < 320; x++) {
+      n += snprintf(line + n, sizeof(line) - n, "%04x", px[x]);
+    }
+    Serial.println(line);
+  }
+  reply("END");
+}
+
 static void uploadTask(void *) {
   std::string line;
   while (true) {
@@ -120,7 +143,7 @@ static void uploadTask(void *) {
       if (ch == '\n') {
         UploadCmd c = parseUploadLine(line);
         line.clear();
-        if (!SdCard::ok() && c.kind != UploadCmd::None) {
+        if (!SdCard::ok() && c.kind != UploadCmd::None && c.kind != UploadCmd::Shot) {
           reply("ERR no SD card");
           continue;
         }
@@ -128,6 +151,7 @@ static void uploadTask(void *) {
         case UploadCmd::List: cmdList(); break;
         case UploadCmd::Put: cmdPut(c); break;
         case UploadCmd::Remove: cmdRemove(c.name); break;
+        case UploadCmd::Shot: cmdShot(); break;
         default: break;
         }
       } else if (ch != '\r' && line.size() < 300) {

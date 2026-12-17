@@ -41,6 +41,19 @@ void TextScreen::text(int col, int row, const char *utf8, uint16_t fg, uint16_t 
 
 void TextScreen::invalidate() { dirtyAll = true; }
 
+static const uint8_t ellipsisGlyph[8] = {0, 0, 0, 0, 0, 0, 0x49, 0}; // "…": three dots
+
+void TextScreen::shownLine(int y, uint16_t *out) const {
+  const Cell *row = shown[y / 8];
+  for (int col = 0; col < COLS; col++) {
+    const Cell &c = row[col];
+    const uint8_t *g = c.cp == 0x2026 ? ellipsisGlyph : font8x8Glyph(c.cp);
+    for (int x = 0; x < 8; x++) {
+      out[col * 8 + x] = (g[y % 8] >> x) & 1 ? c.fg : c.bg;
+    }
+  }
+}
+
 void TextScreen::drawRow(int row) {
   static uint16_t px[Display::WIDTH * 8];
   for (int col = 0; col < COLS; col++) {

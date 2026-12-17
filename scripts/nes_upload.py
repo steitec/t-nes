@@ -4,10 +4,11 @@
   nes_upload.py [-p /dev/ttyACM0] put FILE...   copy files into /nes/
   nes_upload.py [-p /dev/ttyACM0] ls            list /nes/
   nes_upload.py [-p /dev/ttyACM0] rm NAME...    delete files in /nes/
+  nes_upload.py [-p /dev/ttyACM0] shot [FILE.png] screenshot of what the display shows
 
 Needs pyserial (e.g. PlatformIO's Python: ~/.platformio/penv/bin/python).
 """
-import argparse, os, sys, time, zlib
+import argparse, os, struct, sys, time, zlib
 import serial
 
 
@@ -50,11 +51,40 @@ def put(port, path):
     print(f"{name}: {len(data)} bytes in {time.time() - t:.1f} s")
 
 
+def png(path, w, h, rows):
+    """rows: lists of RGB565 values -> 8-bit RGB PNG"""
+    raw = b"".join(b"\0" + bytes(c for v in r for c in (
+        (v >> 11 & 31) * 255 // 31, (v >> 5 & 63) * 255 // 63, (v & 31) * 255 // 31)) for r in rows)
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def shot(port, path):
+    port.reset_input_buffer()
+    port.write(b"NESSHOT\n")
+    head = wait_line(port).split()
+    if len(head) != 3 or head[0] != "SHOT":
+        raise RuntimeError(f"unexpected answer: {' '.join(head)}")
+    w, h = int(head[1]), int(head[2])
+    rows = []
+    while (ans := wait_line(port)) != "END":
+        if not ans.startswith("D ") or len(ans) != 2 + 4 * w:
+            raise RuntimeError("garbled screenshot line (USB dropped bytes), try again")
+        rows.append([int(ans[2 + 4 * i:6 + 4 * i], 16) for i in range(w)])
+    if len(rows) != h:
+        raise RuntimeError(f"got {len(rows)} of {h} lines, try again")
+    png(path, w, h, rows)
+    print(f"{path}: {w}x{h}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-p", "--port", default=None)
-    ap.add_argument("cmd", choices=["put", "ls", "rm"])
+    ap.add_argument("cmd", choices=["put", "ls", "rm", "shot"])
     ap.add_argument("files", nargs="*")
     a = ap.parse_args()
     if a.port is None:
@@ -62,7 +92,9 @@ def main():
         a.port = (sorted(glob.glob("/dev/ttyACM*")) or ["/dev/ttyACM0"])[0]
     # default DTR/RTS handling: changing them on open resets the ESP32-S3
     port = serial.Serial(a.port, 115200, timeout=0.5)
-    if a.cmd == "put":
+    if a.cmd == "shot":
+        shot(port, a.files[0] if a.files else "t-nes-shot.png")
+    elif a.cmd == "put":
         for f in a.files:
             put(port, f)
     elif a.cmd == "ls":

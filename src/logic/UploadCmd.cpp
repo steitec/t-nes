@@ -35,6 +35,8 @@ UploadCmd parseUploadLine(const std::string &line) {
   UploadCmd c;
   if (line == "NESLS") {
     c.kind = UploadCmd::List;
+  } else if (line == "NESSHOT") {
+    c.kind = UploadCmd::Shot;
   } else if (line.rfind("NESRM ", 0) == 0) {
     c.kind = UploadCmd::Remove;
     c.name = line.substr(6);
