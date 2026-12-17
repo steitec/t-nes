@@ -19,27 +19,27 @@ std::vector<SettingsItem> settingsMenu(bool underTBoot) {
 
 const char *menuLabel(MenuItem m) {
   switch (m) {
-  case MenuItem::Continue: return "Weiter";
-  case MenuItem::SaveState: return "Spielstand speichern";
-  case MenuItem::LoadState: return "Spielstand laden";
-  case MenuItem::Volume: return "Lautstärke";
-  case MenuItem::Keys: return "Tastenbelegung";
+  case MenuItem::Continue: return "Continue";
+  case MenuItem::SaveState: return "Save state";
+  case MenuItem::LoadState: return "Load state";
+  case MenuItem::Volume: return "Volume";
+  case MenuItem::Keys: return "Key mapping";
   case MenuItem::Reset: return "Reset";
-  case MenuItem::GameList: return "Spieleliste";
-  case MenuItem::PowerOff: return "Ausschalten";
-  case MenuItem::BackToTBoot: return "Zurück zu T-Boot";
-  case MenuItem::Settings: return "Einstellungen";
+  case MenuItem::GameList: return "Game list";
+  case MenuItem::PowerOff: return "Power off";
+  case MenuItem::BackToTBoot: return "Back to T-Boot";
+  case MenuItem::Settings: return "Settings";
   }
   return "";
 }
 
 const char *settingsLabel(SettingsItem s) {
   switch (s) {
-  case SettingsItem::Keys: return "Tastenbelegung";
-  case SettingsItem::Volume: return "Lautstärke";
-  case SettingsItem::Sleep: return "Schlafen nach";
-  case SettingsItem::KbLight: return "Tastaturlicht";
-  case SettingsItem::Back: return "Zurück";
+  case SettingsItem::Keys: return "Key mapping";
+  case SettingsItem::Volume: return "Volume";
+  case SettingsItem::Sleep: return "Sleep after";
+  case SettingsItem::KbLight: return "Keyboard light";
+  case SettingsItem::Back: return "Back";
   }
   return "";
 }

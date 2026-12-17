@@ -101,10 +101,10 @@ int listScreen(const std::string &title, const std::function<std::vector<ListIte
     }
     if ((int)list.size() > PAGE) {
       char p[16];
-      snprintf(p, sizeof(p), "Seite %d/%d", top / PAGE + 1, ((int)list.size() + PAGE - 1) / PAGE);
+      snprintf(p, sizeof(p), "Page %d/%d", top / PAGE + 1, ((int)list.size() + PAGE - 1) / PAGE);
       screen.text(TextScreen::COLS - (int)strlen(p), 27, p, COL_DIM, COL_BG);
     }
-    footer(backAllowed ? "W/S w\xC3\xA4hlen  Enter OK  L\xC3\xB6schen zur\xC3\xBC" "ck" : "W/S w\xC3\xA4hlen  Enter OK");
+    footer(backAllowed ? "W/S select  Enter OK  Backspace back" : "W/S select  Enter OK");
     screen.flush();
     Ui u = waitUi(refresh);
     if (u == Ui::None) {
@@ -148,7 +148,7 @@ void messageScreen(const std::string &title, const std::vector<std::string> &lin
     }
   }
   if (waitForOk) {
-    footer("Weiter mit Klick oder Enter");
+    footer("Click or Enter to continue");
   }
   screen.invalidate();
   screen.flush();
@@ -163,24 +163,24 @@ void messageScreen(const std::string &title, const std::vector<std::string> &lin
 }
 
 void firmwareNotice(KbFirmware fw) {
-  const char *detected = fw == KbFirmware::OriginalRaw ? "Erkannt: Original-Firmware (Raw-Modus)"
+  const char *detected = fw == KbFirmware::OriginalRaw ? "Found: original firmware (raw mode)"
                          : fw == KbFirmware::OriginalChars
-                             ? "Erkannt: Original-Firmware (nur Zeichen) \xE2\x80\x93 Spiele sind so nicht richtig spielbar."
-                             : "Erkannt: keine Tastatur";
+                             ? "Found: original firmware (characters only) - games are not really playable like this."
+                             : "Found: no keyboard";
   header("t-NES");
   int row = FIRST_ROW;
-  for (const std::string &w : wrapText("Alte/nicht kompatible Tastatur-Firmware erkannt.", TextScreen::COLS)) {
+  for (const std::string &w : wrapText("Old or incompatible keyboard firmware found.", TextScreen::COLS)) {
     screen.text(0, row++, w.c_str(), COL_WARN, COL_BG);
   }
   row++;
-  for (const char *l : {"F\xC3\xBCr t-NES wird die T-Keyboard-Firmware ben\xC3\xB6tigt: github.com/steitec/t-keyboard",
+  for (const char *l : {"t-NES needs the T-Keyboard firmware: github.com/steitec/t-keyboard",
                         detected}) {
     for (const std::string &w : wrapText(l, TextScreen::COLS)) {
       screen.text(0, row++, w.c_str(), COL_FG, COL_BG);
     }
     row++;
   }
-  footer("Weiter mit Klick oder Enter");
+  footer("Click or Enter to continue");
   screen.invalidate();
   screen.flush();
   while (true) {
@@ -201,11 +201,11 @@ bool keyMapScreen(KeyMap &keys) {
       for (int b = 0; b < N; b++) {
         v.push_back({std::string(buttonName((NesButton)b)) + ": " + keyName(keys.key[b])});
       }
-      v.push_back({"Standard wiederherstellen"});
-      v.push_back({"Zur\xC3\xBC" "ck"});
+      v.push_back({"Restore defaults"});
+      v.push_back({"Back"});
       return v;
     };
-    sel = listScreen("Tastenbelegung", items, sel);
+    sel = listScreen("Key mapping", items, sel);
     if (sel < 0 || sel == N + 1) {
       return changed;
     }
@@ -218,8 +218,8 @@ bool keyMapScreen(KeyMap &keys) {
     keyboard.releaseAll();
     int row = FIRST_ROW + sel;
     screen.bar(row, COL_TITLE);
-    screen.text(1, row, (std::string(buttonName((NesButton)sel)) + ": Taste dr\xC3\xBC" "cken\xE2\x80\xA6").c_str(), COL_BG, COL_TITLE);
-    screen.text(0, FOOTER_ROW, "Klick = abbrechen                       ", COL_DIM, COL_BG);
+    screen.text(1, row, (std::string(buttonName((NesButton)sel)) + ": press a key\xE2\x80\xA6").c_str(), COL_BG, COL_TITLE);
+    screen.text(0, FOOTER_ROW, "Click = cancel                          ", COL_DIM, COL_BG);
     screen.flush();
     while (true) {
       if (trackball.take() == Nav::Click) {
@@ -242,9 +242,9 @@ bool keyMapScreen(KeyMap &keys) {
 
 std::string volumeText(uint8_t v) { return std::to_string(v); }
 
-std::string sleepText(uint8_t m) { return m == 0 ? "aus" : std::to_string(m) + " min"; }
+std::string sleepText(uint8_t m) { return m == 0 ? "off" : std::to_string(m) + " min"; }
 
 std::string lightText(uint8_t level) {
-  static const char *names[] = {"aus", "niedrig", "mittel", "hoch"};
+  static const char *names[] = {"off", "low", "medium", "high"};
   return level < 4 ? names[level] : "?";
 }

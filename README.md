@@ -42,8 +42,8 @@ Remember the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the
 | Select     | right Shift                       |
 | Menu       | trackball click, or Alt + Backspace |
 
-The keys can be changed in *Einstellungen → Tastenbelegung* or in the game menu. In the menus: trackball or
-W/S + Enter, Backspace = back. The screens are in German.
+The keys can be changed in *Settings → Key mapping* or in the game menu. In the menus: trackball or
+W/S + Enter, Backspace = back.
 
 ### What works
 

@@ -59,6 +59,8 @@ Copy games over USB while t-NES runs (no card reader needed):
 ~/.platformio/penv/bin/python scripts/nes_upload.py ls
 ~/.platformio/penv/bin/python scripts/nes_upload.py rm game.nes
 ~/.platformio/penv/bin/python scripts/nes_upload.py shot screen.png   # screenshot of the display (PNG)
+~/.platformio/penv/bin/python scripts/nes_upload.py key enter          # remote control: press keys (names or 0-34)
+~/.platformio/penv/bin/python scripts/nes_upload.py nav click          # remote control: trackball step or click
 ```
 
 ## Settings
@@ -70,7 +72,7 @@ Key mapping and volume always; sleep time and keyboard light only standalone (un
 
 Under T-Boot the clock set by T-Boot survives the restart into the slot. If it is not set and T-Boot's WiFi is on,
 t-NES tries NTP (`pool.ntp.org`, time zone CET/CEST) for up to 10 s in the background; starting a game ends the
-attempt and switches the WiFi off. Without a time the save slots show *belegt* instead of a date.
+attempt and switches the WiFi off. Without a time the save slots show *used* instead of a date.
 
 ## Pins (T-Deck)
 

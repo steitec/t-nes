@@ -73,13 +73,13 @@ void test_blob_accepts_unassigned() {
 }
 void test_names() {
   TEST_ASSERT_EQUAL_STRING("Enter", keyName(24));
-  TEST_ASSERT_EQUAL_STRING("Shift rechts", keyName(17));
-  TEST_ASSERT_EQUAL_STRING("Shift links", keyName(13));
-  TEST_ASSERT_EQUAL_STRING("Leertaste", keyName(5));
+  TEST_ASSERT_EQUAL_STRING("Right Shift", keyName(17));
+  TEST_ASSERT_EQUAL_STRING("Left Shift", keyName(13));
+  TEST_ASSERT_EQUAL_STRING("Space", keyName(5));
   TEST_ASSERT_EQUAL_STRING("K", keyName(34));
-  TEST_ASSERT_EQUAL_STRING("—", keyName(KEY_NONE));
+  TEST_ASSERT_EQUAL_STRING("-", keyName(KEY_NONE));
   TEST_ASSERT_EQUAL_STRING("Select", buttonName(NesButton::Select));
-  TEST_ASSERT_EQUAL_STRING("Hoch", buttonName(NesButton::Up));
+  TEST_ASSERT_EQUAL_STRING("Up", buttonName(NesButton::Up));
 }
 
 int main(int, char **) {

@@ -122,7 +122,13 @@ def main():
     elif a.cmd == "nav":
         remote(port, f"NESNAV {a.files[0] if a.files else 'click'}")
     elif a.cmd == "shot":
-        shot(port, a.files[0] if a.files else "t-nes-shot.png")
+        for attempt in range(3):  # USB sometimes drops bytes of a long screenshot
+            try:
+                shot(port, a.files[0] if a.files else "t-nes-shot.png")
+                break
+            except RuntimeError:
+                if attempt == 2:
+                    raise
     elif a.cmd == "put":
         for f in a.files:
             put(port, f)

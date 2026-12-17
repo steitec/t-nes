@@ -2,6 +2,10 @@
 
 Stand: 2026-12-17
 
+> **Änderung nach 0.1.0 (Wunsch des Nutzers):** Alle Bildschirmtexte sind englisch. Die deutschen Texte unten
+> (Hinweis, Menüs) gelten sinngemäß in der englischen Fassung.
+
+
 ## Absicht
 
 Unterwegs NES-Spiele – vor allem Super Mario Bros., Zelda und Tetris – auf dem T-Deck spielen, und zwar richtig:

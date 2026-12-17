@@ -239,5 +239,6 @@ static const uint8_t FONT8X8_LATIN1[96][8] = { // U+00A0 - U+00FF
 static inline const uint8_t *font8x8Glyph(uint32_t cp) {
   if (cp < 128) return FONT8X8_BASIC[cp];
   if (cp >= 0xA0 && cp <= 0xFF) return FONT8X8_LATIN1[cp - 0xA0];
+  if (cp >= 0x2010 && cp <= 0x2015) return FONT8X8_BASIC[(int)'-']; // hyphens and dashes (– —)
   return FONT8X8_BASIC[(int)'?'];
 }

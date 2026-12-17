@@ -126,7 +126,7 @@ static void settingsScreen() {
       changed = true;
       return true;
     };
-    sel = listScreen("Einstellungen", items, sel, leftRight);
+    sel = listScreen("Settings", items, sel, leftRight);
     if (sel < 0 || menu[sel] == SettingsItem::Back) {
       break;
     }
@@ -159,7 +159,7 @@ static int slotScreen(bool loading) {
   bool any = false;
   for (auto &i : v) any |= i.enabled;
   if (!any) {
-    messageScreen(menuLabel(MenuItem::LoadState), {"Noch kein Spielstand gespeichert."}, true);
+    messageScreen(menuLabel(MenuItem::LoadState), {"No saved state yet."}, true);
     return -1;
   }
   return listScreen(loading ? menuLabel(MenuItem::LoadState) : menuLabel(MenuItem::SaveState), items, 0);
@@ -212,9 +212,9 @@ static GameExit gameMenuScreen() {
         leave = false;
         break;
       }
-      messageScreen("Speichern\xE2\x80\xA6", {}, false);
+      messageScreen("Saving\xE2\x80\xA6", {}, false);
       if (!SaveData::saveState(slot)) {
-        messageScreen("Fehler", {"Spielstand konnte nicht gespeichert werden."}, true);
+        messageScreen("Error", {"Could not save the state."}, true);
         leave = false;
       }
       break;
@@ -225,9 +225,9 @@ static GameExit gameMenuScreen() {
         leave = false;
         break;
       }
-      messageScreen("Laden\xE2\x80\xA6", {}, false);
+      messageScreen("Loading\xE2\x80\xA6", {}, false);
       if (!SaveData::loadState(slot)) {
-        messageScreen("Fehler", {"Spielstand konnte nicht geladen werden."}, true);
+        messageScreen("Error", {"Could not load the state."}, true);
         leave = false;
       }
       break;
@@ -272,11 +272,11 @@ static GameExit gameMenuScreen() {
 // --- game -------------------------------------------------------------------
 
 static void playGame(const std::string &path) {
-  messageScreen("t-NES", {"Lade\xE2\x80\xA6"}, false);
+  messageScreen("t-NES", {"Loading\xE2\x80\xA6"}, false);
   Clock::abort();
   Storage::flush();
   if (!runner.load(path)) {
-    messageScreen("Fehler", {runner.lastError()}, true);
+    messageScreen("Error", {runner.lastError()}, true);
     return;
   }
   SaveData::onGameLoaded();
@@ -315,11 +315,11 @@ static void playGame(const std::string &path) {
     std::vector<RomEntry> roms;
     const char *problem = nullptr;
     if (!SdCard::ok()) {
-      problem = "Keine SD-Karte gefunden.";
+      problem = "No SD card found (insert it and restart).";
     } else {
       roms = buildRomList(SdCard::list(ROM_DIR));
       if (roms.empty()) {
-        problem = "Keine Spiele in /nes/ gefunden.";
+        problem = "No games found in /nes/.";
       }
     }
     auto items = [&]() {
@@ -372,7 +372,7 @@ void run() {
   Audio::begin();
   Audio::setVolume(settings.volume);
   if (!VideoPipe::begin()) {
-    messageScreen("Fehler", {"Nicht genug Speicher."}, true);
+    messageScreen("Error", {"Not enough memory."}, true);
   }
   if (SdCard::begin()) {
     Storage::begin();

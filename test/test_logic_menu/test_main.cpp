@@ -19,9 +19,9 @@ void test_settings_menu() {
   TEST_ASSERT_EQUAL((int)SettingsItem::Back, (int)settingsMenu(false).back());
 }
 void test_labels() {
-  TEST_ASSERT_EQUAL_STRING("Zurück zu T-Boot", menuLabel(MenuItem::BackToTBoot));
-  TEST_ASSERT_EQUAL_STRING("Spielstand laden", menuLabel(MenuItem::LoadState));
-  TEST_ASSERT_EQUAL_STRING("Schlafen nach", settingsLabel(SettingsItem::Sleep));
+  TEST_ASSERT_EQUAL_STRING("Back to T-Boot", menuLabel(MenuItem::BackToTBoot));
+  TEST_ASSERT_EQUAL_STRING("Load state", menuLabel(MenuItem::LoadState));
+  TEST_ASSERT_EQUAL_STRING("Sleep after", settingsLabel(SettingsItem::Sleep));
 }
 
 int main(int, char **) {

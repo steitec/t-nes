@@ -7,6 +7,15 @@ image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes th
 
 - USB screenshot: `scripts/nes_upload.py shot screen.png` saves what the display shows as a PNG.
 - `nes_upload.py` reads whole lines (much faster).
+- Remote control over USB: `nes_upload.py key enter`, `key d+l 800`, `nav down|click` drive t-NES like the
+  keyboard and trackball (scripted tests, documentation screenshots).
+- All screens in English.
+- Fix: Super Mario Bros. 3 crawled (title curtain did not rise) when no USB host read the serial log: the core
+  logged every VRAM read. The core log is off now, and logging never waits for a USB host.
+- Fix: a key still held when the menu closes no longer reaches the game (Enter on "Continue" paused SMB3).
+- Fix: the game list updates after a USB upload.
+- Fix: dashes showed as "?" on the screens.
+- Game list: a gap after *Settings*, which is shown in cyan.
 
 ## 0.1.0 – 2026-12-17
 

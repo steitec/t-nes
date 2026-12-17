@@ -25,12 +25,12 @@ bool NesRunner::load(const std::string &romPath) {
   }
   nes_t *m = nes_create();
   if (!m) {
-    error = "Nicht genug Speicher";
+    error = "Not enough memory";
     return false;
   }
   if (nes_insertcart(romPath.c_str(), m)) {
     // nes_insertcart has freed the machine
-    error = "Spiel konnte nicht geladen werden (Datei oder Mapper)";
+    error = "Cannot load the game (file or mapper)";
     return false;
   }
   machine = m;
