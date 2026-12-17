@@ -9,6 +9,7 @@
 #include "hw/Storage.h"
 #include "emu/VideoPipe.h"
 #include "hw/Audio.h"
+#include "hw/Clock.h"
 #include "hw/Display.h"
 #include "hw/Keyboard.h"
 #include "hw/SdCard.h"
@@ -44,6 +45,7 @@ void setup() {
     keys = st.keys;
   }
   Display::begin();
+  Clock::begin();
   keyboard.begin();
   trackball.begin();
   Serial.println("audio");
@@ -89,6 +91,7 @@ void setup() {
   std::string path = std::string(ROM_DIR) + "/" + roms[pick].file;
   Serial.printf("heap internal %u psram %u\n", heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                 heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+  Clock::abort();
   if (!runner.load(path)) {
     message("Fehler:", runner.lastError());
     return;
