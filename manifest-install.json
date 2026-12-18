@@ -1,0 +1,9 @@
+{
+  "name": "t-NES",
+  "version": "0.1.1",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    { "chipFamily": "ESP32-S3", "parts": [ { "path": "bootloader.bin", "offset": 0 }, { "path": "partitions.bin", "offset": 32768 }, { "path": "nvs-empty.bin", "offset": 36864 }, { "path": "t-nes-v0.1.1-app.bin", "offset": 65536 } ] }
+  ]
+}
