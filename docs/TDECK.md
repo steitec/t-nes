@@ -27,7 +27,8 @@ esptool.py --chip esp32s3 write_flash 0x6A0000 .pio/build/tdeck/firmware.bin
 
 After writing, the T-Deck restarts into T-Boot; start the slot from there.
 
-**Standalone** (replaces T-Boot and its slots!): `pio run -e tdeck -t upload` writes bootloader, partition
+**Standalone** (replaces T-Boot and its slots!): [web flasher](https://steitec.github.io/t-nes/)
+(`web/`, published by `scripts/publish_web_flasher.sh`), or `pio run -e tdeck -t upload` writes bootloader, partition
 table (`partitions_standalone.csv`) and the app.
 
 ## Keyboard

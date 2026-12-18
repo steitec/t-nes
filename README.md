@@ -33,6 +33,9 @@
 Without WiFi, download `t-nes-vX.Y.Z-app.bin` from the [latest release](https://github.com/steitec/t-nes/releases/latest),
 copy it to the SD card and install it in T-Boot (**SD** → file → slot).
 
+Without T-Boot: the **[t-NES web flasher](https://steitec.github.io/t-nes/)** installs t-NES standalone. This replaces
+T-Boot and the firmwares in its slots, so installing with T-Boot is recommended.
+
 Remember the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller (see above).
 
 ### Controls
@@ -68,7 +71,6 @@ W/S + Enter, Backspace = back.
 - The display shows about 30 of the 60 frames per second (game speed and sound are full speed).
 - No PAL timing: every game runs at 60 Hz.
 - Not every game works with nofrendo; some mappers are incomplete.
-- Standalone mode (without T-Boot) is untested on hardware.
 - No ROMs are included. Use your own dumps.
 
 ### License and origin
