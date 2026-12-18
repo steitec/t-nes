@@ -24,7 +24,7 @@
 
 ### Quick install with T-Boot
 
-1. Install T-Boot from the browser: **[T-Boot web flasher](https://steitec.github.io/t-boot/)** (Chrome/Edge, T-Deck over USB).
+1. Install T-Boot from the browser: **[T-Boot web flasher](https://steitec.github.io/t-boot/)** (Chrome, Edge or Firefox 151+, T-Deck over USB).
 2. Start T-Boot and connect to WiFi. Open the **Catalog**: t-NES is listed under **Tools** as *t-NES (NES Emulator)*.
    Install it into a free slot.
 3. Copy your `.nes` games into the folder `/nes/` on the SD card (FAT32), then start t-NES from T-Boot.
