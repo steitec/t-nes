@@ -19,6 +19,6 @@ void setPalette(const rgb_t *pal); // 256 entries
 void pause(bool p);             // paused: the display task pushes nothing; on resume borders and frame are redrawn
 bool busy();
 bool showing();                 // the game picture is on the display (not paused)
-void shownLine(int y, uint16_t *out); // display line y (320 px RGB565) of the last frame shown, borders black
+uint16_t *snapshot();           // copy of the last frame shown (W*H RGB565, in PSRAM; caller frees), nullptr: no memory
 uint32_t pushedFrames();        // frames shown since start (for the FPS log)
 } // namespace VideoPipe

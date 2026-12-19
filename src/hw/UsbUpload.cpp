@@ -126,13 +126,19 @@ static void cmdPut(const UploadCmd &c) {
 
 // what the display shows now: the game picture or the text screen
 static void cmdShot() {
+  // one frozen frame: sending takes about 3 s, and the game goes on meanwhile
+  uint16_t *game = VideoPipe::showing() ? VideoPipe::snapshot() : nullptr;
+  if (!game && VideoPipe::showing()) {
+    reply("ERR not enough memory");
+    return;
+  }
   reply("SHOT 320 240");
   static uint16_t px[320];
   static char line[6 + 320 * 4 + 2];
-  bool game = VideoPipe::showing();
   for (int y = 0; y < 240; y++) {
     if (game) {
-      VideoPipe::shownLine(y, px);
+      memset(px, 0, sizeof(px)); // black borders
+      memcpy(px + VideoPipe::X_OFFSET, game + y * VideoPipe::W, VideoPipe::W * 2);
     } else {
       screen.shownLine(y, px);
     }
@@ -150,6 +156,7 @@ static void cmdShot() {
     *p++ = '\n';
     Serial.write((const uint8_t *)line, p - line);
   }
+  free(game);
   reply("END");
 }
 

@@ -15,6 +15,7 @@ static std::atomic<bool> busyFlag{false};
 static std::atomic<bool> paused{true};
 static std::atomic<bool> borders{true};
 static std::atomic<uint32_t> pushed{0};
+static std::atomic<uint32_t> presented{0}; // buffer swaps
 
 static uint8_t *allocFrame() {
   uint8_t *p = (uint8_t *)heap_caps_malloc(VideoPipe::W * VideoPipe::H,
@@ -98,6 +99,7 @@ bool present() {
   if (busyFlag.load() || paused.load()) {
     return false;
   }
+  presented++;
   back ^= 1;
   busyFlag.store(true);
   xTaskNotifyGive(task);
@@ -125,17 +127,28 @@ void pause(bool p) {
 bool busy() { return busyFlag.load(); }
 bool showing() { return !paused.load(); }
 
-void shownLine(int y, uint16_t *out) {
-  for (int x = 0; x < Display::WIDTH; x++) {
-    out[x] = 0;
+uint16_t *snapshot() {
+  uint8_t *idx = (uint8_t *)heap_caps_malloc(W * H, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  uint16_t *out = (uint16_t *)heap_caps_malloc(W * H * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!bufs[0] || !idx || !out) {
+    free(idx);
+    free(out);
+    return nullptr;
   }
-  if (!bufs[0]) {
-    return;
+  // the game goes on: if the buffers were swapped while copying, the core was already
+  // drawing into this one, so copy again (copying is much faster than a frame)
+  for (int attempt = 0; attempt < 5; attempt++) {
+    uint32_t before = presented.load();
+    memcpy(idx, bufs[back ^ 1]->line[0], W * H);
+    if (presented.load() == before) {
+      break;
+    }
   }
-  const uint8_t *src = bufs[back ^ 1]->line[y];
-  for (int x = 0; x < W; x++) {
-    out[X_OFFSET + x] = palette[src[x]];
+  for (int i = 0; i < W * H; i++) {
+    out[i] = palette[idx[i]];
   }
+  free(idx);
+  return out;
 }
 uint32_t pushedFrames() { return pushed.load(); }
 
