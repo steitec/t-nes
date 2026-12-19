@@ -1,4 +1,4 @@
 31b3c1be45dc5a76aa85c82540d6787b675e711eaf11021a5eea7e36f469c6de  bootloader.bin
 1f55ffcddc1fce4d4ab43d09da1f8e58730a19bf3aadd78331c3eaaa8b9b4410  nvs-empty.bin
 8b6ea6efeedea1c62cb8b22b8237df79d476821d2886062f2892ff0f1aae4e03  partitions.bin
-8dfdfc64c72ef9dcb3cc2bc2707fe58a588f42713fc684ded0f0f44c3da50943  t-nes-v0.1.1-app.bin
+9c245875efeaf56067376d01c37ce79612d191b143d5f8fc00c969ab150b2b85  t-nes-v0.2.0-app.bin
