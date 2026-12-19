@@ -7,7 +7,7 @@ enum class MenuItem : uint8_t { Continue, SaveState, LoadState, Volume, Keys, Re
                                 Settings };                                                                            // game list
 std::vector<MenuItem> gameMenu(bool underTBoot); // BackToTBoot only under T-Boot
 
-enum class SettingsItem : uint8_t { Keys, Volume, Sleep, KbLight, Back };
+enum class SettingsItem : uint8_t { Keys, Volume, Display, Sleep, KbLight, Back };
 std::vector<SettingsItem> settingsMenu(bool underTBoot); // Sleep and KbLight belong to T-Boot when under it
 
 const char *menuLabel(MenuItem m);

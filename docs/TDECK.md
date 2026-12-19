@@ -67,7 +67,11 @@ Copy games over USB while t-NES runs (no card reader needed):
 ## Settings
 
 Stored in NVS: under T-Boot in the slot's own namespace (T-Boot's *clear data* resets them), standalone in `tnes`.
-Key mapping and volume always; sleep time and keyboard light only standalone (under T-Boot, T-Boot's settings apply).
+Key mapping, volume and display speed always; sleep time and keyboard light only standalone (under T-Boot, T-Boot's settings apply).
+
+*Display* is *safe* (40 MHz SPI, about 30 frames/s shown) by default; *fast* sends the game picture at 80 MHz (60
+frames/s). The ST7789 is specified up to about 62 MHz, so *fast* may show picture errors on some devices. Menus
+always use 40 MHz. `pio run -e tdeck-perf` builds a version that logs frame rates and times every 5 s.
 
 ## Time
 
@@ -99,5 +103,5 @@ attempt and switches the WiFi off. Without a time the save slots show *used* ins
 | `lib/TBootApi/`         | T-Boot slot API                                           |
 
 Video: the core renders 8-bit palette indices into one of two 256×240 buffers; a task on core 0 converts the
-finished buffer and sends it in 16-line blocks. If it is still busy, the frame is skipped. The emulation runs on
+finished buffer and sends it by DMA in 16-line blocks (one is sent while the next is converted). If it is still busy, the frame is skipped. The emulation runs on
 core 1 and is paced by the I2S sound buffer (32 kHz, 533 samples per frame).

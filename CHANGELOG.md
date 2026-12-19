@@ -3,6 +3,13 @@
 Changes of t-NES, the NES emulator for the LilyGO T-Deck. Releases are git tags `vMAJOR.MINOR.PATCH` with an app
 image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes the version from `git describe`.
 
+## Unreleased
+
+- 60 frames per second: new setting *Display: fast* (80 MHz). The default stays *safe* (40 MHz, about 30 frames per
+  second), because 80 MHz is above the display's specification; menus always use the safe speed.
+- The game picture is sent by DMA: steady 30 instead of 25 frames per second with the default setting.
+- Measurement build `tdeck-perf`: logs frame rates and times.
+
 ## 0.1.1 – 2026-12-17
 
 - USB screenshot: `scripts/nes_upload.py shot screen.png` saves what the display shows as a PNG.

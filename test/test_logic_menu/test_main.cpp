@@ -14,13 +14,15 @@ void test_game_menu() {
   TEST_ASSERT_EQUAL((int)MenuItem::Continue, (int)s.front());
 }
 void test_settings_menu() {
-  TEST_ASSERT_EQUAL(3, (int)settingsMenu(true).size()); // Keys, Volume, Back
-  TEST_ASSERT_EQUAL(5, (int)settingsMenu(false).size());
+  TEST_ASSERT_EQUAL(4, (int)settingsMenu(true).size()); // Keys, Volume, Display, Back
+  TEST_ASSERT_EQUAL((int)SettingsItem::Display, (int)settingsMenu(true)[2]);
+  TEST_ASSERT_EQUAL(6, (int)settingsMenu(false).size());
   TEST_ASSERT_EQUAL((int)SettingsItem::Back, (int)settingsMenu(false).back());
 }
 void test_labels() {
   TEST_ASSERT_EQUAL_STRING("Back to T-Boot", menuLabel(MenuItem::BackToTBoot));
   TEST_ASSERT_EQUAL_STRING("Load state", menuLabel(MenuItem::LoadState));
+  TEST_ASSERT_EQUAL_STRING("Display", settingsLabel(SettingsItem::Display));
   TEST_ASSERT_EQUAL_STRING("Sleep after", settingsLabel(SettingsItem::Sleep));
 }
 

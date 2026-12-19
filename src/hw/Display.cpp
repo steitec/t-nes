@@ -2,12 +2,21 @@
 #include "Display.h"
 #include "../board/TDeckBoard.h"
 #include <Arduino.h>
+#include <atomic>
+#include <esp_private/gdma.h>
+#include <freertos/semphr.h>
+#include <hal/dma_types.h>
+#include <hal/spi_ll.h>
 
 SPIClass LCDspi(FSPI);
 
 static constexpr int PIN_SCK = 40, PIN_MISO = 38, PIN_MOSI = 41, CS = 12, DC = 11;
-static constexpr uint32_t FREQ = 40000000;
-static const SPISettings SETTINGS(FREQ, MSBFIRST, SPI_MODE0);
+// The ST7789 is specified up to about 62 MHz. 80 MHz (the next step of the SPI clock) is
+// needed for 60 frames/s and works on many panels, but is not guaranteed: so it is a setting,
+// and only for the game picture. Commands, menus and texts always use 40 MHz and stay readable.
+static const SPISettings SETTINGS(40000000, MSBFIRST, SPI_MODE0);
+static const SPISettings SETTINGS_FAST(80000000, MSBFIRST, SPI_MODE0);
+static std::atomic<bool> fastMode{false};
 
 static void cmd(uint8_t c) {
   digitalWrite(DC, LOW);
@@ -38,6 +47,97 @@ static void window(uint16_t x, uint16_t y, uint16_t w, uint16_t h) {
   cmd(0x2C);
 }
 
+// --- DMA ---
+// Arduino's SPI driver sends 64 bytes at a time and waits for each; the gaps cost about
+// 5 ms per NES frame. Its register setup stays (the SD card uses the same bus through it);
+// only the pixel data goes through a GDMA channel of our own.
+static constexpr size_t DESC_BYTES = 4092; // longest word-aligned part per descriptor (12 bit length)
+static constexpr int DESCS = 8;
+static constexpr size_t DMA_MAX = 32 * 1024; // the SPI counts up to 2^18 bits per transfer
+static DMA_ATTR dma_descriptor_align4_t descs[DESCS];
+static gdma_channel_handle_t dma = nullptr;
+static SemaphoreHandle_t dmaDone = nullptr;
+static bool sending = false;
+static uint32_t savedUser = 0;
+
+static bool onDmaEof(gdma_channel_handle_t, gdma_event_data_t *, void *) {
+  BaseType_t woken = pdFALSE;
+  xSemaphoreGiveFromISR(dmaDone, &woken);
+  return woken == pdTRUE;
+}
+
+static void dmaBegin() {
+  dmaDone = xSemaphoreCreateBinary();
+  gdma_channel_alloc_config_t alloc = {};
+  alloc.direction = GDMA_CHANNEL_DIRECTION_TX;
+  gdma_channel_handle_t ch = nullptr;
+  if (!dmaDone || gdma_new_ahb_channel(&alloc, &ch) != ESP_OK) {
+    log_e("display: no DMA channel, sending without DMA");
+    return;
+  }
+  gdma_transfer_config_t transfer = {};
+  transfer.max_data_burst_size = 16;
+  gdma_tx_event_callbacks_t cbs = {};
+  cbs.on_trans_eof = onDmaEof;
+  if (gdma_connect(ch, GDMA_MAKE_TRIGGER(GDMA_TRIG_PERIPH_SPI, 2)) != ESP_OK ||
+      gdma_config_transfer(ch, &transfer) != ESP_OK ||
+      gdma_register_tx_event_callbacks(ch, &cbs, nullptr) != ESP_OK) {
+    log_e("display: DMA setup failed, sending without DMA");
+    gdma_disconnect(ch);
+    gdma_del_channel(ch);
+    return;
+  }
+  dma = ch;
+}
+
+// inside a transaction with CS low, after window()
+static void dmaStart(const uint8_t *data, size_t len) {
+  size_t left = len;
+  for (int i = 0; left; i++) {
+    size_t n = left > DESC_BYTES ? DESC_BYTES : left;
+    descs[i].dw0.size = n;
+    descs[i].dw0.length = n;
+    descs[i].dw0.suc_eof = n == left;
+    descs[i].dw0.owner = DMA_DESCRIPTOR_BUFFER_OWNER_DMA;
+    descs[i].buffer = (void *)data;
+    descs[i].next = n == left ? nullptr : &descs[i + 1];
+    data += n;
+    left -= n;
+  }
+  spi_dev_t *hw = &GPSPI2;
+  savedUser = hw->user.val;
+  hw->user.usr_miso = 0; // send only
+  spi_ll_set_mosi_bitlen(hw, len * 8);
+  xSemaphoreTake(dmaDone, 0);
+  gdma_reset(dma);
+  spi_ll_dma_tx_fifo_reset(hw);
+  spi_ll_outfifo_empty_clr(hw);
+  spi_ll_dma_tx_enable(hw, true);
+  gdma_start(dma, (intptr_t)&descs[0]);
+  spi_ll_apply_config(hw);
+  spi_ll_user_start(hw);
+}
+
+static void dmaFinish() {
+  // the DMA is done a moment before the SPI has sent its last bytes
+  bool ok = xSemaphoreTake(dmaDone, pdMS_TO_TICKS(100)) == pdTRUE;
+  spi_dev_t *hw = &GPSPI2;
+  uint32_t t0 = micros();
+  while (spi_ll_get_running_cmd(hw)) {
+    if (micros() - t0 > 1000) {
+      ok = false;
+      break;
+    }
+  }
+  gdma_stop(dma);
+  spi_ll_dma_tx_enable(hw, false);
+  spi_ll_cpu_tx_fifo_reset(hw);
+  hw->user.val = savedUser;
+  if (!ok) {
+    log_e("display: DMA transfer did not finish");
+  }
+}
+
 namespace Display {
 
 void begin() {
@@ -45,6 +145,7 @@ void begin() {
   digitalWrite(CS, HIGH);
   pinMode(DC, OUTPUT);
   LCDspi.begin(PIN_SCK, PIN_MISO, PIN_MOSI);
+  dmaBegin();
   command(0x01); // software reset (no reset line on the T-Deck)
   delay(150);
   command(0x11); // sleep out
@@ -103,6 +204,32 @@ void push(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const uint16_t *px) {
   digitalWrite(CS, LOW);
   window(x, y, w, h);
   LCDspi.writeBytes((const uint8_t *)px, (size_t)w * h * 2);
+  digitalWrite(CS, HIGH);
+  LCDspi.endTransaction();
+}
+
+void pushAsync(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const uint16_t *px) {
+  size_t len = (size_t)w * h * 2;
+  pushWait();
+  if (!dma || len > DMA_MAX) {
+    push(x, y, w, h, px);
+    return;
+  }
+  LCDspi.beginTransaction(fastMode.load() ? SETTINGS_FAST : SETTINGS);
+  digitalWrite(CS, LOW);
+  window(x, y, w, h);
+  dmaStart((const uint8_t *)px, len);
+  sending = true;
+}
+
+void setFast(bool fast) { fastMode.store(fast); }
+
+void pushWait() {
+  if (!sending) {
+    return;
+  }
+  dmaFinish();
+  sending = false;
   digitalWrite(CS, HIGH);
   LCDspi.endTransaction();
 }

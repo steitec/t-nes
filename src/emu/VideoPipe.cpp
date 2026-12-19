@@ -1,6 +1,7 @@
 // t-NES: NES frames to the display (GPL-3.0)
 #include "VideoPipe.h"
 #include "../hw/Display.h"
+#include "Perf.h"
 #include <Arduino.h>
 #include <atomic>
 #include <esp_heap_caps.h>
@@ -8,7 +9,7 @@
 static bitmap_t *bufs[2] = {nullptr, nullptr};
 static int back = 0;
 static uint16_t palette[256];
-static uint16_t *lines = nullptr; // 16 converted lines
+static uint16_t *lines[2] = {nullptr, nullptr}; // 16 converted lines each: one is sent, one is filled
 static TaskHandle_t task = nullptr;
 static std::atomic<bool> busyFlag{false};
 static std::atomic<bool> paused{true};
@@ -38,15 +39,33 @@ static void displayTask(void *) {
     }
     bitmap_t *front = bufs[back ^ 1];
     for (int y0 = 0; y0 < H; y0 += 16) {
+#ifdef TNES_PERF
+      uint32_t t0 = Perf::now();
+#endif
+      uint16_t *block = lines[(y0 / 16) & 1];
       for (int y = 0; y < 16; y++) {
         const uint8_t *src = front->line[y0 + y];
-        uint16_t *dst = lines + y * W;
+        uint16_t *dst = block + y * W;
         for (int x = 0; x < W; x++) {
           dst[x] = palette[src[x]];
         }
       }
-      Display::push(X_OFFSET, y0, W, 16, lines);
+#ifdef TNES_PERF
+      uint32_t t1 = Perf::now();
+#endif
+      Display::pushAsync(X_OFFSET, y0, W, 16, block); // waits for the block before
+#ifdef TNES_PERF
+      Perf::convertUs += t1 - t0;
+      Perf::pushUs += Perf::now() - t1;
+#endif
     }
+#ifdef TNES_PERF
+    uint32_t t2 = Perf::now();
+#endif
+    Display::pushWait();
+#ifdef TNES_PERF
+    Perf::pushUs += Perf::now() - t2;
+#endif
     pushed++;
     busyFlag.store(false);
   }
@@ -63,9 +82,11 @@ bool begin() {
     memset(mem, 0, W * H);
     bufs[i] = bmp_createhw(mem, W, H, W);
   }
-  lines = (uint16_t *)heap_caps_malloc(W * 16 * 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
-  if (!lines) {
-    return false;
+  for (auto &l : lines) {
+    l = (uint16_t *)heap_caps_malloc(W * 16 * 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    if (!l) {
+      return false;
+    }
   }
   xTaskCreatePinnedToCore(displayTask, "video", 4096, nullptr, 3, &task, 0);
   return true;

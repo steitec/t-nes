@@ -101,6 +101,7 @@ static void settingsScreen() {
       for (SettingsItem s : menu) {
         std::string t = settingsLabel(s);
         if (s == SettingsItem::Volume) t += ": " + volumeText(settings.volume);
+        if (s == SettingsItem::Display) t += settings.fastDisplay ? ": fast (60 fps)" : ": safe (30 fps)";
         if (s == SettingsItem::Sleep) t += ": " + sleepText(settings.sleepMin);
         if (s == SettingsItem::KbLight) t += ": " + lightText(settings.kbLight);
         v.push_back({t});
@@ -112,6 +113,10 @@ static void settingsScreen() {
       case SettingsItem::Volume:
         settings.volume = (uint8_t)std::max(0, std::min(10, settings.volume + dir));
         Audio::setVolume(settings.volume);
+        break;
+      case SettingsItem::Display:
+        settings.fastDisplay = !settings.fastDisplay;
+        Display::setFast(settings.fastDisplay);
         break;
       case SettingsItem::Sleep:
         settings.sleepMin = tbootNextSleepMinutes(settings.sleepMin, dir);
@@ -363,6 +368,7 @@ void run() {
   KbFirmware fw = keyboard.begin();
   trackball.begin();
   settings = loadSettings();
+  Display::setFast(settings.fastDisplay);
   applyLight();
   uiIdle = checkSleep;
   wokeMs = millis();

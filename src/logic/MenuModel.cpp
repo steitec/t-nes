@@ -12,9 +12,10 @@ std::vector<MenuItem> gameMenu(bool underTBoot) {
 
 std::vector<SettingsItem> settingsMenu(bool underTBoot) {
   if (underTBoot) {
-    return {SettingsItem::Keys, SettingsItem::Volume, SettingsItem::Back};
+    return {SettingsItem::Keys, SettingsItem::Volume, SettingsItem::Display, SettingsItem::Back};
   }
-  return {SettingsItem::Keys, SettingsItem::Volume, SettingsItem::Sleep, SettingsItem::KbLight, SettingsItem::Back};
+  return {SettingsItem::Keys,  SettingsItem::Volume,  SettingsItem::Display,
+          SettingsItem::Sleep, SettingsItem::KbLight, SettingsItem::Back};
 }
 
 const char *menuLabel(MenuItem m) {
@@ -37,6 +38,7 @@ const char *settingsLabel(SettingsItem s) {
   switch (s) {
   case SettingsItem::Keys: return "Key mapping";
   case SettingsItem::Volume: return "Volume";
+  case SettingsItem::Display: return "Display";
   case SettingsItem::Sleep: return "Sleep after";
   case SettingsItem::KbLight: return "Keyboard light";
   case SettingsItem::Back: return "Back";

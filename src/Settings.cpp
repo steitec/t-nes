@@ -20,6 +20,7 @@ Settings loadSettings() {
   }
   s.sleepMin = validSleep(p.getUChar("sleep", s.sleepMin));
   s.kbLight = tbootSanitizeKbLevel(p.getUChar("light", s.kbLight));
+  s.fastDisplay = p.getBool("fastlcd", s.fastDisplay);
   uint8_t blob[8];
   if (p.getBytesLength("keys") == sizeof(blob) && p.getBytes("keys", blob, sizeof(blob)) == sizeof(blob)) {
     KeyMap k;
@@ -39,6 +40,7 @@ void saveSettings(const Settings &s) {
   p.putUChar("vol", s.volume);
   p.putUChar("sleep", s.sleepMin);
   p.putUChar("light", s.kbLight);
+  p.putBool("fastlcd", s.fastDisplay);
   uint8_t blob[8];
   s.keys.toBlob(blob);
   p.putBytes("keys", blob, sizeof(blob));

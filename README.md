@@ -52,11 +52,18 @@ Remember the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the
 The keys can be changed in *Settings → Key mapping* or in the game menu. In the menus: trackball or
 W/S + Enter, Backspace = back.
 
+### 30 or 60 frames per second
+
+By default the display shows about 30 of the 60 frames per second; game speed and sound are always full speed.
+*Settings → Display → fast* shows all 60. It drives the display faster than its specification (80 MHz), which not
+every T-Deck may manage: with wrong colours, pixel errors or shifted lines in games, set it back to *safe*. The
+menus are always drawn at the safe speed.
+
 ### What works
 
 - NES picture 1:1 (256×240) in the middle of the 320×240 display, sound through the speaker, volume 0–10
 - Keyboard as gamepad: several keys held at once (T-Keyboard firmware)
-- Game list of `/nes/` on the SD card, with settings (key mapping, volume; standalone also sleep time and keyboard light)
+- Game list of `/nes/` on the SD card, with settings (key mapping, volume, display speed; standalone also sleep time and keyboard light)
 - Battery saves (e.g. Zelda) as `<game>.sav` next to the game, written a few seconds after the game changes them
 - 4 save states per game with date and time (`<game>.ss0` … `.ss3`). Loading a state first backs up the battery save
   as `<game>.sav.bak`.
@@ -68,7 +75,6 @@ W/S + Enter, Backspace = back.
 
 ### What does not work (yet)
 
-- The display shows about 30 of the 60 frames per second (game speed and sound are full speed).
 - No PAL timing: every game runs at 60 Hz.
 - Not every game works with nofrendo; some mappers are incomplete.
 - No ROMs are included. Use your own dumps.
